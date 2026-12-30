@@ -148,6 +148,7 @@ td.t{width:34px;border-left:0}td.c{width:44px;text-align:center}
 .faces:has(.on) button:not(.on){opacity:.5}.faces button.on{background:color-mix(in srgb,var(--k) 38%,var(--paper));border-color:var(--k);transform:scale(1.08)}
 .em{font-style:normal;font-size:17px;line-height:1;width:auto;height:auto;border-radius:0}.yr.mood button{background:color-mix(in srgb,var(--k,transparent) 45%,var(--paper));display:grid;place-items:center;padding:0;font-size:min(17px,1.35em);line-height:1;overflow:hidden}
 .key input[type=text].emo{flex:0 0 38px;width:38px;text-align:center;font-size:20px;padding:0}
+#acct[hidden]{display:none}#acct.in svg{color:var(--accent)}.askb{display:flex;flex-wrap:wrap;gap:8px}
 #globe{position:relative;display:inline-flex}#globe .gl{display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;color:var(--ink);justify-content:center}#globe .gc{display:none}#globe select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}#globe:focus-within .gl{outline:2px solid var(--accent)}
 
 /* cards, photos */
@@ -245,7 +246,7 @@ body.nav #side{transform:none;visibility:visible}body.nav #shade{display:block;p
 <div id="book">
 <nav id="side" aria-label="Sections"></nav>
 <main id="paper"><div id="rings"></div>
-<div id="top"><button class="ib" id="menu" aria-label="Open sections"></button><span id="save" role="status"></span><span id="leaf"></span><span id="globe"></span><button class="ib" id="find"></button><button class="ib" id="tune"></button></div>
+<div id="top"><button class="ib" id="menu" aria-label="Open sections"></button><span id="save" role="status"></span><span id="leaf"></span><button class="ib" id="acct" hidden></button><span id="globe"></span><button class="ib" id="find"></button><button class="ib" id="tune"></button></div>
 <div id="view"><noscript>The planner needs JavaScript to open.</noscript></div></main>
 <nav id="tabs" aria-label="Months"></nav><div id="mark" aria-hidden="true"></div>
 </div>
@@ -254,6 +255,8 @@ body.nav #side{transform:none;visibility:visible}body.nav #shade{display:block;p
 <dialog id="search" aria-label="Search"></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="lang.js"></script>
+<script src="config.js"></script>
+<script src="sync.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -51,7 +51,8 @@ const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d=
 
 /* ---------- storage: IndexedDB in this browser ---------- */
 const mem = new Map(), blobs = new Map(), urls = new Map(), dirty = new Set();
-let idb = null, timer, bus;
+let idb = null, timer, bus, sync = null;
+const meta = new Map(); // notes of sync.js, never part of the entries
 const get = (k, d) => mem.has(k) ? mem.get(k) : d;
 const blank = v => v == null || v === '' || v === 0 || v === false || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length);
 function set(k, v) {
@@ -59,7 +60,7 @@ function set(k, v) {
   dirty.add(k); status('Saving…'); clearTimeout(timer); timer = setTimeout(flush, 200);
 }
 const status = (t, bad) => { const s = $('#save'); s.textContent = T(t); s.style.color = bad ? 'var(--accent)' : ''; };
-const saved = () => idb ? status('Saved on this device') : status('Not saved: this browser blocks storage. Download a copy before you leave.', true);
+const saved = () => idb ? status(...(sync ? sync.line() : ['Saved on this device'])) : status('Not saved: this browser blocks storage. Download a copy before you leave.', true);
 function flush() {
   clearTimeout(timer);
   if (!dirty.size) return;
@@ -68,7 +69,8 @@ function flush() {
   try {
     const t = idb.transaction('kv', 'readwrite'), s = t.objectStore('kv');
     for (const k of keys) mem.has(k) ? s.put(mem.get(k), k) : s.delete(k);
-    t.oncomplete = () => { if (!dirty.size) saved(); bus?.postMessage(keys.map(k => [k, mem.get(k)])); };
+    if (meta.has('sync|uid')) for (const k of keys) s.put(Date.now() + Math.random(), 'sync|p|' + k); // waiting to go up
+    t.oncomplete = () => { sync?.nudge(); if (!dirty.size) saved(); bus?.postMessage(keys.map(k => [k, mem.get(k)])); };
     t.onerror = t.onabort = () => { keys.forEach(k => dirty.add(k)); status('Could not save. Storage may be full: download a copy.', true); };
   } catch (e) { keys.forEach(k => dirty.add(k)); status('Could not save. Download a copy, then reload.', true); }
 }
@@ -82,13 +84,13 @@ async function openStore() {
     const d = await Promise.race([req(o), new Promise((_, no) => setTimeout(() => no(Error('slow')), 6000))]);
     const s = d.transaction('kv').objectStore('kv');
     const [ks, vs] = await Promise.all([req(s.getAllKeys()), req(s.getAll())]);
-    ks.forEach((k, i) => mem.set(k, vs[i]));
+    ks.forEach((k, i) => { if (!/^sync\|/.test(k)) mem.set(k, vs[i]); else if (!/^sync\|[pu]\|/.test(k)) meta.set(k, vs[i]); });
     d.onversionchange = () => d.close();
     idb = d;
   } catch (e) { idb = null; }
   try {
     bus = new BroadcastChannel(DB);
-    bus.onmessage = e => { for (const [k, v] of arr(e.data)) blank(v) ? mem.delete(k) : mem.set(k, v); theme(); if (!typing()) render(); };
+    bus.onmessage = e => { for (const [k, v] of arr(e.data)) { const m = /^sync\|/.test(k) ? meta : mem; blank(v) ? m.delete(k) : m.set(k, v); } theme(); if (!typing()) render(); };
   } catch (e) {}
 }
 const typing = () => /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || !$('#panel').hidden;
@@ -110,15 +112,22 @@ async function putPhoto(id, b) {
   try { await req(idb.transaction('photos', 'readwrite').objectStore('photos').put(b, id)); return true; }
   catch (e) { toast('The photo was not saved. Storage may be full.'); return false; }
 }
+const localPhoto = async id => blobs.get(id) || (idb && await req(idb.transaction('photos').objectStore('photos').get(id))) || null;
+async function getPhoto(id) {
+  let b = await localPhoto(id); if (b || !sync) return b;
+  b = await sync.photo(id); if (b && await putPhoto(id, b) && idb) await req(idb.transaction('kv', 'readwrite').objectStore('kv').put(1, 'sync|u|' + id));
+  return b;
+}
+const usedPhotos = all => new Set(JSON.stringify([...mem.values(), all && meta.get('sync|before')]).match(/ph_[a-z0-9]+/g) || []);
 async function photoUrl(id) {
   if (urls.has(id)) return urls.get(id);
-  const b = blobs.get(id) || (idb && await req(idb.transaction('photos').objectStore('photos').get(id)));
+  const b = await getPhoto(id);
   if (!b) return null;
   const u = URL.createObjectURL(b); urls.set(id, u); return u;
 }
 async function tidyPhotos() { // remove pictures nothing points to any more, once they are a day old
   if (!idb) return;
-  const used = new Set((JSON.stringify([...mem.values()]).match(/ph_[a-z0-9]+/g)) || []);
+  const used = usedPhotos(true);
   const s = idb.transaction('photos', 'readwrite').objectStore('photos');
   for (const k of await req(s.getAllKeys())) if (!used.has(k) && Date.now() - parseInt(String(k).slice(3, -4), 36) > 864e5) s.delete(k);
 }
@@ -632,7 +641,8 @@ function homePage() {
   const td = list(b + 'todo', { min: 6, ph: 'What do you want to do today?' });
   const ago = Date.now() - +get('set|backup', get('set|born', Date.now()));
   return [old.length ? h('div', { class: 'note' }, TF(old.length > 1 ? '{n} unfinished tasks from earlier days' : '{n} unfinished task from earlier days', { n: old.length }), h('button', { class: 'pill', onclick() { const before = new Map(old.map(([k]) => [k, get(k)])), now = arr(get(b + 'todo')); before.forEach((v, k) => set(k, arr(v).filter(r => r.d || !r.t))); set(b + 'todo', [...now, ...old.map(o => o[1])]); render(); toast('Moved to today', () => { before.forEach((v, k) => set(k, v)); set(b + 'todo', now); render(); }); } }, 'Bring them to today')) : '',
-    ago > 14 * 864e5 && mem.size > 20 ? h('div', { class: 'note' }, 'Your entries live only in this browser. Keep a fresh copy.', h('button', { class: 'pill', onclick: backup }, 'Download a copy')) : '',
+    sync && !sync.on && !sync.user && !get('set|quiet') ? h('div', { class: 'note' }, 'See the same entries on all your devices.', h('button', { class: 'pill', onclick: () => sync.enter() }, 'Continue with Google'), h('button', { class: 'ib', 'aria-label': 'Close', svg: ico('x'), onclick() { set('set|quiet', 1); render(); } })) : '',
+    !sync?.on && ago > 14 * 864e5 && mem.size > 20 ? h('div', { class: 'note' }, 'Your entries live only in this browser. Keep a fresh copy.', h('button', { class: 'pill', onclick: backup }, 'Download a copy')) : '',
     h('section', { class: 'hero' }, h('div', {}, h('p', {}, `${DAYS[real.getDay()]}, ${longDate(real)}`), h('h1', {}, U(T(hr < 5 ? 'Good night' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + (name ? ', ' + name : ''))), h('p', { style: 'margin-bottom:18px' }, count), A('day-' + iso(d), { class: 'pill' }, 'Open today’s page')), h('div', { style: 'padding:22px 24px 0 0;align-self:end', svg: art })),
     h('div', { class: 'g' }, h('div', { class: 'col w4' }, box('grow', 'To do today', td)), h('div', { class: 'col w4' }, box('', 'How do you feel?', h('div', { class: 'in' }, moodPick(d))), box('grow', 'Water', h('div', { class: 'in' }, glasses(d)))),
       box('w4 full', 'Coming up', up.length ? up.slice(0, 7).map(([x, s, r]) => A(r, { class: 'up' }, h('span', {}, short(x)), h('div', {}, U(s)))) : h('p', { class: 'empty' }, 'Birthdays, trips and appointments for the next 60 days show here.'), A('important-dates', { class: 'lnk', style: 'padding:4px 16px' }, 'Add an important date')),
@@ -778,30 +788,31 @@ function panel() {
   const two = (k, opts, d) => h('div', { class: 'two' }, opts.map(([v, t]) => h('button', { class: 'pill' + (get(k, d) === v ? ' on' : ''), 'aria-pressed': get(k, d) === v, onclick() { mem.set(k, v); dirty.add(k); flush(); panel(); render(); } }, t)));
   const n = h('input', { class: 'q', style: 'width:100%;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px', 'aria-label': 'Your name', placeholder: 'Your name', value: get('set|name', ''), oninput() { set('set|name', this.value); }, onchange: render });
   const last = +get('set|backup', 0), f = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange() { restore(this.files[0]); this.value = ''; } });
-  p.replaceChildren(h('button', { class: 'ib', style: 'float:right', 'aria-label': 'Close', svg: ico('x'), onclick: shut }), h('h2', {}, 'Colours'),
+  p.replaceChildren(...[h('button', { class: 'ib', style: 'float:right', 'aria-label': 'Close', svg: ico('x'), onclick: shut }), h('h2', {}, 'Colours'),
     h('div', { class: 'pre' }, Object.entries(PRE).map(([t, v]) => h('button', { class: v.join() === c.join() ? 'on' : null, onclick: () => put(v) }, h('i', {}, v.map(x => h('b', { style: 'background:' + x }))), t))),
     h('h3', {}, 'Any colour you like'), row(0, 'Cover'), row(1, 'Tabs and marks'), row(2, 'Paper'),
     h('h3', {}, 'Language'), langPick('q'),
     h('h3', {}, 'Week starts on'), two('set|sow', [['mon', 'Monday'], ['sun', 'Sunday']], 'mon'), h('h3', {}, 'Clock'), two('set|h12', [[true, '1 PM'], [false, '13:00']], H12), h('h3', {}, 'Your name'), n,
-    h('h3', {}, 'Your entries'), h('p', { class: 'quiet', style: 'margin-bottom:12px' }, 'They are kept only in this browser on this device. Clearing browser data removes them, so download a copy now and then. Open the copy on another device to move everything there.'),
-    h('div', { class: 'two' }, h('button', { class: 'pill main', onclick: backup }, 'Download a copy'), h('button', { class: 'pill', onclick: () => f.click() }, 'Open a copy')), f, h('p', { class: 'quiet', style: 'margin-top:10px' }, last ? T('Last copy') + ': ' + fullDate(new Date(last)) : 'No copy downloaded yet.'));
+    sync && sync.section(),
+    h('h3', {}, 'Your entries'), h('p', { class: 'quiet', style: 'margin-bottom:12px' }, sync?.user ? 'They are kept on this device and in your account. A downloaded copy is still a good safety net.' : 'They are kept only in this browser on this device. Clearing browser data removes them, so download a copy now and then. Open the copy on another device to move everything there.'),
+    h('div', { class: 'two' }, h('button', { class: 'pill main', onclick: backup }, 'Download a copy'), h('button', { class: 'pill', onclick: () => f.click() }, 'Open a copy')), f, h('p', { class: 'quiet', style: 'margin-top:10px' }, last ? T('Last copy') + ': ' + fullDate(new Date(last)) : 'No copy downloaded yet.')].flat(9).filter(Boolean));
 }
 function shut() { $('#panel').hidden = true; $('#tune').focus(); }
 
 /* ---------- backup ---------- */
 let saver; try { window.claude?.use?.('downloads').then(x => saver = x, () => {}); } catch (e) {}
 const toData = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); });
-async function dump() {
-  flush(); const photos = {}, used = new Set(JSON.stringify([...mem.values()]).match(/ph_[a-z0-9]+/g) || []);
-  for (const id of used) { const b = blobs.get(id) || (idb && await req(idb.transaction('photos').objectStore('photos').get(id))); if (b) photos[id] = await toData(b); }
-  return { app: DB, version: 1, saved: new Date().toISOString(), entries: Object.fromEntries(mem), photos };
+async function dump(old) {
+  flush(); const photos = {}, used = old ? new Set(JSON.stringify(old.entries).match(/ph_[a-z0-9]+/g) || []) : usedPhotos();
+  for (const id of used) { const b = await getPhoto(id); if (b) photos[id] = await toData(b); }
+  return { app: DB, version: 1, saved: old?.saved || new Date().toISOString(), entries: old?.entries || Object.fromEntries(mem), photos };
 }
-async function backup() {
-  const filename = `${DB}-copy-${iso(new Date())}.json`, blob = new Blob([JSON.stringify(await dump())], { type: 'application/json' });
+async function backup(old) {
+  old = old?.entries ? old : null; const filename = `${DB}-copy-${old ? 'before-' : ''}${iso(new Date())}.json`, blob = new Blob([JSON.stringify(await dump(old))], { type: 'application/json' });
   try {
     if (window.claude?.use) { if (!saver) return toast('Saving a file is not available in this view. Try again in a moment.'); await saver.save({ filename, data: blob }); }
     else { const u = URL.createObjectURL(blob), a = h('a', { href: u, download: filename }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); }
-    set('set|backup', Date.now()); toast('Copy downloaded'); if (!$('#panel').hidden) panel();
+    if (!old) set('set|backup', Date.now()); toast('Copy downloaded'); if (!$('#panel').hidden) panel();
   } catch (e) { toast(e?.code === 'declined' ? 'The copy was not saved.' : 'The copy could not be saved here. Try in a browser on a computer.'); }
 }
 async function restore(file) {
@@ -832,23 +843,54 @@ function search() {
   d.replaceChildren(q, out); d.showModal(); q.focus();
 }
 
+/* ---------- account: only when config.js holds a Firebase project ---------- */
+let shownUser = null;
+function account() {
+  const b = $('#acct'), u = sync?.user, t = u ? 'Account' : 'Sign in'; b.hidden = !sync; if (!sync) return;
+  b.innerHTML = ico('user') + '<span class="save-l"></span>'; b.lastChild.textContent = T(t); b.setAttribute('aria-label', T(t)); b.classList.toggle('in', !!u);
+  const now = u?.uid || (sync.on ? 'out' : ''); if (now === shownUser) return; shownUser = now;
+  if (!$('#panel').hidden && !/text|search/.test(document.activeElement?.type)) { const y = $('#panel').scrollTop; panel(); $('#panel').scrollTop = y; }
+  if (/^(#home)?$/.test(location.hash) && !typing()) render();
+}
+function startSync() {
+  if (!window.PLANNER_FIREBASE || !window.plannerSync || window.claude || !idb) return;
+  const write = (each, cast) => new Promise((ok, no) => { const t = idb.transaction('kv', 'readwrite'); each(t.objectStore('kv')); t.oncomplete = () => { bus?.postMessage(cast); ok(); }; t.onabort = t.onerror = () => no(t.error); });
+  sync = window.plannerSync({
+    name: DB, mem, meta, dirty, h, U, T, TF, toast, req, arr, blank, uid, flush, saved, account, backup, localPhoto, used: usedPhotos, idb: () => idb,
+    async shrink(b, side, q) { const m = await createImageBitmap(b), s = Math.min(1, side / Math.max(m.width, m.height)), c = document.createElement('canvas'); c.width = m.width * s; c.height = m.height * s; c.getContext('2d').drawImage(m, 0, 0, c.width, c.height); return new Promise(r => c.toBlob(r, 'image/jpeg', q)); },
+    // entries that came from another device, written together with the notes about them
+    async apply(change, put, drop) {
+      const cast = [...change]; for (const [k, v] of change) blank(v) ? mem.delete(k) : mem.set(k, v);
+      for (const k in put) if (!/^sync\|p\|/.test(k)) { meta.set(k, put[k]); cast.push([k, put[k]]); }
+      if (change.size) { theme(); if (change.has('set|lang')) speak(); render(); if (!$('#panel').hidden) panel(); }
+      if (change.size || drop.length || Object.keys(put).length) await write(s => { for (const [k, v] of change) blank(v) ? s.delete(k) : s.put(v, k); for (const k in put) s.put(put[k], k); drop.forEach(k => s.delete(k)); }, cast);
+    },
+    async forget(all) { // leave the account; with "all" the entries leave this device too
+      flush(); const cast = [...meta.keys(), ...(all ? [...mem.keys()].filter(k => k !== 'set|lang') : [])].map(k => [k]); meta.clear(); if (all) cast.forEach(([k]) => mem.delete(k));
+      await write(s => { s.delete(IDBKeyRange.bound('sync|', 'sync|\uffff')); if (all) cast.forEach(([k]) => s.delete(k)); }, cast);
+      if (all) { await req(idb.transaction('photos', 'readwrite').objectStore('photos').clear()); urls.clear(); blobs.clear(); set('set|born', Date.now()); location.hash = 'home'; }
+      theme(); render(); account();
+    }
+  });
+}
+
 /* ---------- start ---------- */
 function speak() { // puts the chosen language on the fixed parts of the page
   setLang(get('set|lang') || guess());
   $('#find').innerHTML = ico('find') + '<span class="save-l"></span>'; $('#tune').innerHTML = ico('tune') + '<span class="save-l"></span>'; $('#find span').textContent = T('Search'); $('#tune span').textContent = T('Colours');
   $('#find').setAttribute('aria-label', T('Search')); $('#tune').setAttribute('aria-label', T('Colours and settings')); $('#menu').setAttribute('aria-label', T('Open sections'));
   $('#globe').replaceChildren(h('span', { class: 'gl', svg: ico('globe') }, h('span', { class: 'save-l' }, U(LANGS[lang][0])), h('span', { class: 'gc' }, U(lang.toUpperCase()))), langPick());
-  $('#tabs').replaceChildren(); $('#mark').replaceChildren(); if (idb) saved();
+  account(); $('#tabs').replaceChildren(); $('#mark').replaceChildren(); if (idb) saved();
 }
 $('#menu').insertAdjacentHTML('beforeend', ico('menu')); $('#menu').onclick = () => document.body.classList.add('nav');
-$('#find').onclick = search;
+$('#find').onclick = search; $('#acct').onclick = () => { if (!sync.user) return sync.enter(); panel(); $('#account').scrollIntoView(); };
 $('#tune').onclick = () => $('#panel').hidden ? panel() : shut();
 $('#shade').onclick = () => document.body.classList.remove('nav'); $('#search').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#panel').hidden) shut(); document.body.classList.remove('nav'); } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!$('#search').open) search(); } });
 theme();
 openStore().then(() => {
   if (!mem.has('set|born')) set('set|born', Date.now());
-  speak(); theme(); addEventListener('hashchange', render); render(); saved(); flush();
+  speak(); theme(); addEventListener('hashchange', render); render(); startSync(); saved(); flush(); if (sync) { account(); render(); }
   matchMedia('(max-width:640px)').addEventListener('change', () => { if (!typing()) render(); });
   navigator.storage?.persist?.().catch(() => {}); tidyPhotos().catch(() => {});
 });
