@@ -144,7 +144,7 @@ window.plannerSync = core => {
   const leave = async () => { await F.signOut(auth); };
   async function out() {
     const n = (await waiting()).size, v = await ask('Sign out', n ? 'Some changes have not reached your account yet. If you remove the entries now, these changes are lost.' : 'Your entries stay in your account. Keep them on this device too?', [['keep', 'Keep on this device', 1], ['wipe', 'Remove from this device'], ['no', 'Cancel']]);
-    if (v !== 'keep' && v !== 'wipe') return; permit(null); await core.note('sync|cal', undefined); await leave(); if (v === 'wipe') await core.forget(true); state = ''; core.account();
+    if (v !== 'keep' && v !== 'wipe') return; await leave(); if (v === 'wipe') await core.forget(true); state = ''; core.account();
   }
   async function erase() {
     if (await ask('Delete entries from the cloud?', 'They stay on this device. Other devices stop getting them.', [['yes', 'Delete'], ['no', 'Cancel', 1]]) !== 'yes') return;
@@ -162,70 +162,29 @@ window.plannerSync = core => {
   }
   const signIn = () => { const p = new F.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return F.signInWithPopup(auth, p); };
 
-  /* ---- Google Calendar: shown in the day's schedule, read only. Asked for separately from signing in.
-     Google's permit lasts about an hour, so the events stay in this browser (sync|cal) and never go to the cloud ---- */
-  const SCOPES = ['calendar.events.readonly', 'calendar.calendarlist.readonly'], PERMIT = core.name + '-cal'; let calBusy = false;
-  const permit = v => { try { if (v === null) sessionStorage.removeItem(PERMIT); else if (v) sessionStorage.setItem(PERMIT, S(v)); const p = JSON.parse(sessionStorage.getItem(PERMIT)); return p && p.uid === user?.uid && p.end > Date.now() ? p.key : null; } catch (e) { return null; } };
-  const events = () => { const c = meta.get('sync|cal'); return c && user && c.uid === user.uid ? c : null; };
-  async function calFetch(key) {
-    const call = async (path, args) => {
-      const r = await fetch('https://www.googleapis.com/calendar/v3/' + path + '?' + new URLSearchParams(args), { headers: { Authorization: 'Bearer ' + key } }), j = await r.json().catch(() => ({}));
-      if (!r.ok) { const t = S(j); throw Object.assign(Error('calendar ' + r.status), { why: r.status === 401 ? 'old' : /accessNotConfigured|SERVICE_DISABLED/.test(t) ? 'off' : /insufficient/i.test(t) ? 'scope' : 'other' }); }
-      return j;
-    };
-    const all = async (path, args) => { const out = []; let t; do { const j = await call(path, t ? { ...args, pageToken: t } : args); out.push(...arr(j.items)); t = j.nextPageToken; } while (t); return out; };
-    let cals; try { cals = (await all('users/me/calendarList', { maxResults: 250, fields: 'nextPageToken,items(id,backgroundColor,selected,hidden)' })).filter(c => c.selected && !c.hidden); } catch (e) { if (e.why !== 'scope') throw e; cals = [{ id: 'primary' }]; }
-    const [from, to] = core.span(), ev = (await Promise.all(cals.map(async c => (await all(`calendars/${encodeURIComponent(c.id)}/events`, { singleEvents: true, orderBy: 'startTime', maxResults: 2500, timeMin: from.toISOString(), timeMax: to.toISOString(), fields: 'nextPageToken,items(status,eventType,summary,htmlLink,start,end,attendees(self,responseStatus))' }))
-      .filter(e => e.start && e.end && e.status !== 'cancelled' && e.eventType !== 'workingLocation' && !arr(e.attendees).some(a => a.self && a.responseStatus === 'declined'))
-      .map(e => ({ t: String(e.summary || '').slice(0, 200), u: e.htmlLink, c: c.backgroundColor, ...(e.start.date ? { d: 1, s: e.start.date, e: e.end.date } : { s: Date.parse(e.start.dateTime), e: Date.parse(e.end.dateTime) }) }))))).flat();
-    await core.note('sync|cal', { uid: user.uid, at: Date.now(), ev });
-  }
-  // "asked" is true after a tap: only then a Google window may open
-  async function calendar(asked) {
-    if (!user || calBusy) return; let key = permit(); if (!key && !asked) return; calBusy = true;
-    try {
-      if (!key) {
-        const p = new F.GoogleAuthProvider(); SCOPES.forEach(s => p.addScope('https://www.googleapis.com/auth/' + s)); p.setCustomParameters({ login_hint: user.email || '' });
-        key = F.GoogleAuthProvider.credentialFromResult(await F.reauthenticateWithPopup(user, p))?.accessToken; if (!key) throw Error('no permit'); permit({ uid: user.uid, key, end: Date.now() + 33e5 });
-      }
-      await calFetch(key); if (asked || !busy()) core.redraw();
-    } catch (e) {
-      const c = String(e?.code || ''); if (e?.why === 'old' || e?.why === 'scope') permit(null);
-      if (asked && !/popup-closed|cancelled-popup|user-cancelled/.test(c)) { console.warn('calendar', e); toast(/popup-blocked/.test(c) ? 'The browser blocked the Google window. Allow pop-ups for this site and try again.' : /user-mismatch/.test(c) ? 'Choose the same Google account you signed in with.' : e?.why === 'off' ? 'The calendar is not switched on yet in Google Cloud. Enable Google Calendar API there.' : e?.why === 'scope' ? 'Google did not get permission to show events. Try again and tick the calendar boxes.' : e?.why === 'old' ? 'The permission has run out. Try again.' : 'The calendar did not open. Try again later.'); }
-    }
-    calBusy = false;
-  }
-  const calOff = async () => { permit(null); await core.note('sync|cal', undefined); core.redraw(); };
-  const calFresh = () => { const c = events(); if (c && Date.now() - c.at > 6e5) calendar(); };
-
   /* ---- start ---- */
   function load() {
     if (window.FB || load.on) return; load.on = true; const s = document.createElement('script'); s.src = 'firebase.js'; s.onload = open; s.onerror = () => { s.remove(); load.on = false; if (meta.get('sync|uid')) say('off'); }; document.head.append(s);
   }
   function open() {
     F = window.FB; const app = F.initializeApp(config); auth = F.initializeAuth(app, { persistence: F.indexedDBLocalPersistence, popupRedirectResolver: F.browserPopupRedirectResolver }); db = F.getFirestore(app); ready = true;
-    F.onAuthStateChanged(auth, u => { user = u; state = ''; core.saved(); core.account(); if (u) { run(); calFresh(); } });
+    F.onAuthStateChanged(auth, u => { user = u; state = ''; core.saved(); core.account(); if (u) run(); });
   }
-  addEventListener('online', () => { load(); plan(300); }); addEventListener('focus', () => { plan(300); calFresh(); });
+  // an earlier version could show Google Calendar events: clear what it kept
+  if (meta.has('sync|cal')) core.note('sync|cal', undefined); try { sessionStorage.removeItem(core.name + '-cal'); } catch (e) {}
+  addEventListener('online', () => { load(); plan(300); }); addEventListener('focus', () => plan(300));
   document.addEventListener('visibilitychange', () => { if (document.hidden) run(); else plan(300); });
   for (const n of ['keydown', 'input']) document.addEventListener(n, () => act = Date.now(), true);
   for (const n of ['pointerdown', 'pointermove']) document.addEventListener(n, e => { if (e.buttons && e.target.closest?.('.ink')) touch = Date.now(); }, { capture: true, passive: true });
-  setInterval(() => { if (!document.hidden) { load(); run(); calFresh(); } }, 12e4); load();
+  setInterval(() => { if (!document.hidden) { load(); run(); } }, 12e4); load();
 
   return {
     nudge: () => { if (user) { if (state === 'ok') { state = 'busy'; core.saved(); } plan(3e3); } }, enter, get user() { return user; }, get on() { return !!meta.get('sync|uid'); },
-    // for the schedule: null when nobody is signed in, otherwise what to show for one day
-    calendar(day) {
-      if (!user) return null; const c = events(), a = Date.parse(day + 'T00:00'), z = new Date(a); z.setDate(z.getDate() + 1); const pad = d => String(d.getHours()).padStart(2, 0) + ':' + String(d.getMinutes()).padStart(2, 0);
-      return { on: !!c, at: c?.at, show: () => calendar(true), ev: !c ? [] : c.ev.filter(e => e.d ? e.s <= day && day < e.e : e.s < +z && (e.e > a || e.s === a)).map(e => e.d ? { ...e, from: '' } : { ...e, from: e.s < a ? '00:00' : pad(new Date(e.s)), to: e.e > +z ? '' : pad(new Date(e.e)) }) };
-    },
     // the line at the top of every page: [text, needs attention]
     line: () => !user ? (meta.get('sync|uid') ? ready ? ['Saved here. Sign in to sync'] : ['Saved on this device'] : ['Saved on this device']) : { ok: ['Saved in your account'], busy: ['Syncing…'], off: ['Saved here. Will sync when online'], full: ['Saved here. The daily free limit is used up, sync continues tomorrow', 1], no: ['Saved here. The account did not accept the changes', 1], big: ['Saved here. One drawing is too large to sync', 1] }[state] || ['Syncing…'],
     async photo(id) { if (!user) return null; try { const d = await F.getDoc(pic(id)); return d.exists() ? new Blob([d.data().b.toUint8Array()], { type: 'image/jpeg' }) : null; } catch (e) { return null; } },
     section: () => [h('h3', { id: 'account' }, 'Account'), user ? h('p', { class: 'quiet', style: 'margin-bottom:12px' }, U(user.email || user.displayName || ''), h('br'), 'Your entries are the same on every device where you sign in with this account.') : h('p', { class: 'quiet', style: 'margin-bottom:12px' }, 'Sign in to see the same entries on all your devices. You can also use the planner without an account.'),
       user ? h('div', { class: 'askb' }, h('button', { class: 'pill', onclick: () => run() }, 'Sync now'), h('button', { class: 'pill', onclick: out }, 'Sign out'), h('button', { class: 'pill', onclick: erase }, 'Delete entries from the cloud')) : h('button', { class: 'pill main', onclick: enter }, 'Continue with Google'),
-      user && h('h3', {}, 'Google Calendar'), user && h('p', { class: 'quiet', style: 'margin-bottom:12px' }, 'Your events show in the schedule of the day. The planner only reads them and changes nothing in the calendar.'),
-      user && h('div', { class: 'askb' }, h('button', { class: 'pill', onclick: () => calendar(true) }, events() ? 'Refresh events' : 'Show my Google Calendar'), events() && h('button', { class: 'pill', onclick: calOff }, 'Stop showing')),
       meta.get('sync|before') && h('button', { class: 'lnk', style: 'min-height:44px', onclick: () => core.backup(meta.get('sync|before')) }, 'Download the entries from before signing in')]
   };
 };

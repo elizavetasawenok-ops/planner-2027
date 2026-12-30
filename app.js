@@ -445,7 +445,7 @@ function monthPage(m) {
   const f = D(YEAR, m - 1, 1), s = startOf(f), small = matchMedia('(max-width:640px)').matches, detail = h('div'), n = Math.ceil((((f.getDay() - sow() + 7) % 7) + mdays(m - 1)) / 7);
   let sel = isToday(today()) && today().getMonth() === m - 1 && today().getFullYear() === YEAR ? iso(today()) : iso(f);
   const cal = h('div', { class: 'cal' });
-  const show = () => { if (!small) return; const d = from(sel); cal.querySelectorAll('.cell').forEach(c => c.classList.toggle('sel', c.dataset.d === sel)); detail.replaceChildren(box('w12', A('day-' + sel, {}, TF('{d}. Open the day', { d: `${DAYS[d.getDay()]}, ${short(d)}` })), important(d.getMonth() + 1, d.getDate()).map(t => h('p', { class: 'imp', style: 'margin:8px 12px 0' }, U(t))), h('textarea', { class: 'lined', style: '--r:3', 'aria-label': 'Plan', placeholder: 'Plan for the day', value: get(dk(d) + 'plan', ''), oninput() { set(dk(d) + 'plan', this.value); cal.querySelector(`[data-d="${sel}"] p`).textContent = this.value; } }))); };
+  const show = () => { if (!small) return; const d = from(sel); cal.querySelectorAll('.cell').forEach(c => c.classList.toggle('sel', c.dataset.d === sel)); detail.replaceChildren(box('w12', A('day-' + sel, {}, TF('{d}. Open the day', { d: `${DAYS[d.getDay()]}, ${short(d)}`.replace(/\.$/, '') })), important(d.getMonth() + 1, d.getDate()).map(t => h('p', { class: 'imp', style: 'margin:8px 12px 0' }, U(t))), h('textarea', { class: 'lined', style: '--r:3', 'aria-label': 'Plan', placeholder: 'Plan for the day', value: get(dk(d) + 'plan', ''), oninput() { set(dk(d) + 'plan', this.value); cal.querySelector(`[data-d="${sel}"] p`).textContent = this.value; } }))); };
   cal.append(h('span', { class: 'wh' }), ...order().map(d => h('span', { class: 'dn' }, small ? D1[d] : D3[d])));
   for (let w = 0; w < n; w++) {
     const wk = wkOf(add(s, w * 7)); cal.append(A('week-' + wk, { class: 'wn' }, WN(wk)));
@@ -490,11 +490,8 @@ function schedule(d, b) {
   const added = x => mk(x.h, x.h, x.t, v => edit(x.id, { h: v }), v => edit(x.id, { t: v }), row => { const was = extra(); set(b + 'sx', was.filter(y => y.id !== x.id)); row.remove(); toast('Line deleted', () => { set(b + 'sx', was); render(); }); });
   for (let i = 6; i < 24; i++) { const own = get(b + 't' + i); put(mk(isTime(own) ? own : pad(i), pad(i), get(b + 's' + i), v => set(b + 't' + i, v === pad(i) ? '' : v), v => set(b + 's' + i, v))); }
   extra().forEach(x => put(added(x)));
-  const cal = sync?.calendar(iso(d)); // events from Google Calendar, if the person asked for them
-  cal?.ev.forEach(e => { const row = h('a', { class: 'ev', target: '_blank', rel: 'noopener', href: /^https:\/\/(www|calendar)\.google\.com\//.test(e.u) ? e.u : gcal(d), style: isHex(e.c) ? '--k:' + e.c : null }, h('span', {}, e.from ? U(clock(e.from) + (e.to && e.to !== e.from ? ' – ' + clock(e.to) : '')) : 'All day'), h('b', {}, e.t ? U(e.t) : 'No title')); row.dataset.t = e.from; put(row); });
-  const calLine = !cal ? '' : cal.on ? h('p', { class: 'calup' }, U(`${T('Google Calendar')}, ${new Date(cal.at).toLocaleString(LOC, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`), h('button', { class: 'lnk', onclick: cal.show }, 'Refresh')) : h('button', { class: 'lnk', style: 'padding:0 16px;min-height:44px;text-align:left', onclick: cal.show }, 'Show my Google Calendar');
   const more = h('button', { class: 'lnk', style: 'padding:0 16px;min-height:44px', onclick() { const x = { id: uid(), h: near, t: '' }, row = added(x); set(b + 'sx', [...extra(), x]); put(row); row.querySelector('button').click(); } }, '+ ' + T('Add a time'));
-  return h('section', { class: 'b w4' }, h('h2', { class: 'withb' }, 'Schedule', h('a', { class: 'ib', target: '_blank', rel: 'noopener', href: gcal(d), title: 'Open this day in Google Calendar', 'aria-label': 'Open this day in Google Calendar', svg: ico('month') })), el, more, calLine);
+  return h('section', { class: 'b w4' }, h('h2', { class: 'withb' }, 'Schedule', h('a', { class: 'ib', target: '_blank', rel: 'noopener', href: gcal(d), title: 'Open this day in Google Calendar', 'aria-label': 'Open this day in Google Calendar', svg: ico('month') })), el, more);
 }
 function dayPage(s) {
   const d = from(s), b = dk(d), wk = Math.min(WEEKS(), Math.max(1, wkOf(d))), nx = add(d, 1), hb = arr(get('home|habits')).filter(r => r.name);
@@ -798,10 +795,11 @@ function nav(id, a) {
   $('#side').replaceChildren(A('home', { class: 'brand' }, String(YEAR)), L('home', 'Home', 'home'), L('day', 'Day', 'day'), L('week', 'Week', 'week'), L('month', 'Month', 'month'), L('year', 'Year', 'year'), h('hr'),
     group('yr', ['Yearly pages', YR, 'star']), ...Object.entries(HUB).map(([k, v]) => group(k, v)), L('notes', 'Notebook', 'notes'), h('hr'), ...SECT.map((s, i) => L(s, U(secName(s, i)), 'star')), h('hr'), h('button', { svg: ico('tune'), onclick: panel }, 'Colours and settings'));
   $('#side').scrollTop = sy;
-  const on = id === 'year' || y ? 0 : m || -1;
+  // as in the paper planner, a tab comes out only on the year page and on a month's own page; "at" is where we are, for the page turn
+  const at = id === 'year' || y ? 0 : m || -1, on = id === 'year' || id === 'month' ? at : -1;
   if (!$('#tabs').children.length) { for (const n of ['#tabs', '#mark']) $(n).append(A('year', { tabindex: n === '#mark' ? -1 : null }, 'Year'), ...M3.map((t, i) => A('month-' + (i + 1), { tabindex: n === '#mark' ? -1 : null }, t))); theme(); }
   [...$('#mark').children].forEach((t, i) => t.classList.toggle('on', i === on));
-  [...$('#tabs').children].forEach((t, i) => { const was = t.classList.contains('on'); t.classList.toggle('on', i === on); on >= 0 && i !== on ? t.dataset.dir = i - on : delete t.dataset.dir; if (i === on && !was && $('#tabs').scrollWidth > $('#tabs').clientWidth) $('#tabs').scrollLeft = t.offsetLeft - 120; });
+  [...$('#tabs').children].forEach((t, i) => { const was = t.classList.contains('on'); t.classList.toggle('on', i === on); at >= 0 && i !== at ? t.dataset.dir = i - at : delete t.dataset.dir; if (i === on && !was && $('#tabs').scrollWidth > $('#tabs').clientWidth) $('#tabs').scrollLeft = t.offsetLeft - 120; });
   $('#dock').replaceChildren(...[['home', 'Home', 'home'], ['day', 'Day', 'day'], ['week', 'Week', 'week'], ['month', 'Month', 'month']].map(([r, t, i]) => A(r, { class: id === r ? 'on' : null, svg: ico(i) }, t)), h('button', { svg: ico('menu'), onclick: () => document.body.classList.add('nav') }, 'More'));
 }
 
@@ -891,7 +889,6 @@ function startSync() {
       if (change.size) { theme(); if (change.has('set|lang')) speak(); render(); if (!$('#panel').hidden) panel(); }
       if (change.size || drop.length || Object.keys(put).length) await write(s => { for (const [k, v] of change) blank(v) ? s.delete(k) : s.put(v, k); for (const k in put) s.put(put[k], k); drop.forEach(k => s.delete(k)); }, cast);
     },
-    span: () => [FIRST, LAST], redraw() { render(); if (!$('#panel').hidden) { const y = $('#panel').scrollTop; panel(); $('#panel').scrollTop = y; } },
     async note(k, v) { v === undefined ? meta.delete(k) : meta.set(k, v); await write(s => v === undefined ? s.delete(k) : s.put(v, k), [[k, v]]); },
     async forget(all) { // leave the account; with "all" the entries leave this device too
       flush(); const cast = [...meta.keys(), ...(all ? [...mem.keys()].filter(k => k !== 'set|lang') : [])].map(k => [k]); meta.clear(); if (all) cast.forEach(([k]) => mem.delete(k));
