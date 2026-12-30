@@ -490,8 +490,11 @@ function schedule(d, b) {
   const added = x => mk(x.h, x.h, x.t, v => edit(x.id, { h: v }), v => edit(x.id, { t: v }), row => { const was = extra(); set(b + 'sx', was.filter(y => y.id !== x.id)); row.remove(); toast('Line deleted', () => { set(b + 'sx', was); render(); }); });
   for (let i = 6; i < 24; i++) { const own = get(b + 't' + i); put(mk(isTime(own) ? own : pad(i), pad(i), get(b + 's' + i), v => set(b + 't' + i, v === pad(i) ? '' : v), v => set(b + 's' + i, v))); }
   extra().forEach(x => put(added(x)));
+  const cal = sync?.calendar(iso(d)); // events from Google Calendar, if the person asked for them
+  cal?.ev.forEach(e => { const row = h('a', { class: 'ev', target: '_blank', rel: 'noopener', href: /^https:\/\/(www|calendar)\.google\.com\//.test(e.u) ? e.u : gcal(d), style: isHex(e.c) ? '--k:' + e.c : null }, h('span', {}, e.from ? U(clock(e.from) + (e.to && e.to !== e.from ? ' – ' + clock(e.to) : '')) : 'All day'), h('b', {}, e.t ? U(e.t) : 'No title')); row.dataset.t = e.from; put(row); });
+  const calLine = !cal ? '' : cal.on ? h('p', { class: 'calup' }, U(`${T('Google Calendar')}, ${new Date(cal.at).toLocaleString(LOC, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`), h('button', { class: 'lnk', onclick: cal.show }, 'Refresh')) : h('button', { class: 'lnk', style: 'padding:0 16px;min-height:44px;text-align:left', onclick: cal.show }, 'Show my Google Calendar');
   const more = h('button', { class: 'lnk', style: 'padding:0 16px;min-height:44px', onclick() { const x = { id: uid(), h: near, t: '' }, row = added(x); set(b + 'sx', [...extra(), x]); put(row); row.querySelector('button').click(); } }, '+ ' + T('Add a time'));
-  return h('section', { class: 'b w4' }, h('h2', { class: 'withb' }, 'Schedule', h('a', { class: 'ib', target: '_blank', rel: 'noopener', href: gcal(d), title: 'Open this day in Google Calendar', 'aria-label': 'Open this day in Google Calendar', svg: ico('month') })), el, more);
+  return h('section', { class: 'b w4' }, h('h2', { class: 'withb' }, 'Schedule', h('a', { class: 'ib', target: '_blank', rel: 'noopener', href: gcal(d), title: 'Open this day in Google Calendar', 'aria-label': 'Open this day in Google Calendar', svg: ico('month') })), el, more, calLine);
 }
 function dayPage(s) {
   const d = from(s), b = dk(d), wk = Math.min(WEEKS(), Math.max(1, wkOf(d))), nx = add(d, 1), hb = arr(get('home|habits')).filter(r => r.name);
@@ -873,7 +876,7 @@ function account() {
   b.innerHTML = ico('user') + '<span class="save-l"></span>'; b.lastChild.textContent = T(t); b.setAttribute('aria-label', T(t)); b.classList.toggle('in', !!u);
   const now = u?.uid || (sync.on ? 'out' : ''); if (now === shownUser) return; shownUser = now;
   if (!$('#panel').hidden && !/text|search/.test(document.activeElement?.type)) { const y = $('#panel').scrollTop; panel(); $('#panel').scrollTop = y; }
-  if (/^(#home)?$/.test(location.hash) && !typing()) render();
+  if (!typing()) render();
 }
 function startSync() {
   if (!window.PLANNER_FIREBASE || !window.plannerSync || window.claude || !idb) return;
@@ -888,6 +891,8 @@ function startSync() {
       if (change.size) { theme(); if (change.has('set|lang')) speak(); render(); if (!$('#panel').hidden) panel(); }
       if (change.size || drop.length || Object.keys(put).length) await write(s => { for (const [k, v] of change) blank(v) ? s.delete(k) : s.put(v, k); for (const k in put) s.put(put[k], k); drop.forEach(k => s.delete(k)); }, cast);
     },
+    span: () => [FIRST, LAST], redraw() { render(); if (!$('#panel').hidden) { const y = $('#panel').scrollTop; panel(); $('#panel').scrollTop = y; } },
+    async note(k, v) { v === undefined ? meta.delete(k) : meta.set(k, v); await write(s => v === undefined ? s.delete(k) : s.put(v, k), [[k, v]]); },
     async forget(all) { // leave the account; with "all" the entries leave this device too
       flush(); const cast = [...meta.keys(), ...(all ? [...mem.keys()].filter(k => k !== 'set|lang') : [])].map(k => [k]); meta.clear(); if (all) cast.forEach(([k]) => mem.delete(k));
       await write(s => { s.delete(IDBKeyRange.bound('sync|', 'sync|\uffff')); if (all) cast.forEach(([k]) => s.delete(k)); }, cast);
