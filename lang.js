@@ -1,5 +1,16 @@
 /* Words of the interface. One line is one text: English | Russian | Ukrainian | Spanish | German | French | Portuguese. {x} marks a value: keep it. */
 window.PLANNER_TEXT = `About your mood|О настроении|Про настрій|Sobre tu ánimo|Über deine Stimmung|À propos de votre humeur|Sobre seu humor
+As in the app|Как в приложении|Як у застосунку|Como en la app|Wie in der App|Comme dans l’appli|Como no app
+Block title|Название блока|Назва блоку|Título del bloque|Blocktitel|Titre du bloc|Título do bloco
+Blocks, menu and buttons|Блоки, меню и кнопки|Блоки, меню та кнопки|Bloques, menú y botones|Blöcke, Menü und Tasten|Blocs, menu et boutons|Blocos, menu e botões
+Example|Пример|Приклад|Ejemplo|Beispiel|Exemple|Exemplo
+Fonts|Шрифты|Шрифти|Fuentes|Schriften|Polices|Fontes
+Lines grow together with the text. Each device keeps its own size.|Высота строк меняется вместе с текстом. На каждом устройстве свой размер.|Висота рядків змінюється разом із текстом. На кожному пристрої свій розмір.|Las líneas crecen con el texto. Cada dispositivo guarda su tamaño.|Die Zeilen wachsen mit dem Text. Jedes Gerät behält seine eigene Größe.|Les lignes suivent la taille du texte. Chaque appareil garde la sienne.|As linhas crescem com o texto. Cada aparelho guarda o seu tamanho.
+My day|Мой день|Мій день|Mi día|Mein Tag|Ma journée|Meu dia
+Page titles|Заголовки страниц|Заголовки сторінок|Títulos de página|Seitentitel|Titres des pages|Títulos das páginas
+Text size|Размер текста|Розмір тексту|Tamaño del texto|Textgröße|Taille du texte|Tamanho do texto
+This is how your entries will look.|Так будут выглядеть ваши записи.|Такий вигляд матимуть ваші записи.|Así se verán tus notas.|So sehen deine Einträge aus.|Voici à quoi ressembleront vos notes.|Assim ficarão suas anotações.
+What I write|Мои записи|Мої записи|Lo que escribo|Meine Einträge|Ce que j’écris|O que escrevo
 Accommodation|Жильё|Житло|Alojamiento|Unterkunft|Hébergement|Hospedagem
 Achievements|Достижения|Досягнення|Logros|Erfolge|Réussites|Conquistas
 Action|Действие|Дія|Acción|Aktion|Action|Ação

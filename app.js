@@ -192,8 +192,30 @@ function theme() {
   };
   v.onaccent = on(v.accent);
   for (const k in v) S.setProperty('--' + k, v[k]);
+  type();
   tabCols().forEach((c, i) => { for (const n of ['#tabs', '#mark']) { const a = $(n).children[i]; if (a) { a.style.setProperty('--b', c); a.style.setProperty('--c', on(c)); a.style.zIndex = 13 - i; } } });
 }
+
+/* ---------- fonts and text size ---------- */
+// all are free for commercial use (SIL Open Font License) and have Cyrillic with the Ukrainian letters. [family, request, fallback, size next to Inter for writing, size next to Great Vibes for titles]
+const FONT = Object.fromEntries([['Inter', ':wght@400;500;600', 'sans-serif', 1, .64], ['Nunito', ':wght@400;500;600', 'sans-serif', 1.03, .68], ['Montserrat', ':wght@400;500;600', 'sans-serif', .95, .6], ['Rubik', ':wght@400;500;600', 'sans-serif', 1, .64], ['Comfortaa', ':wght@400;500;600', 'sans-serif', .96, .62], ['Lora', ':wght@400;500;600', 'serif', 1.02, .68],
+  ['Great Vibes', '', 'cursive', 1.2, 1], ['Caveat', ':wght@400;500;600', 'cursive', 1.28, 1], ['Bad Script', '', 'cursive', 1, .74], ['Marck Script', '', 'cursive', 1.18, .92], ['Shantell Sans', ':wght@400;500;600', 'cursive', .98, .64], ['Pangolin', '', 'cursive', 1.04, .7], ['Pacifico', '', 'cursive', 1, .66], ['Lobster', '', 'cursive', 1, .76], ['Playfair Display', ':wght@400;500;600', 'serif', 1, .7], ['Cormorant Garamond', ':wght@400;500;600', 'serif', 1.15, .84]].map(f => [f[0], f]));
+// [setting, title, fonts to choose from]; the first one is the usual look, '' means the same font as the app
+const FSET = [['set|fw', 'What I write', ['', 'Caveat', 'Bad Script', 'Marck Script', 'Shantell Sans', 'Pangolin', 'Inter', 'Nunito', 'Lora', 'Comfortaa']], ['set|fa', 'Blocks, menu and buttons', ['Inter', 'Nunito', 'Montserrat', 'Rubik', 'Comfortaa', 'Lora', 'Pangolin']], ['set|fh', 'Page titles', ['Great Vibes', 'Marck Script', 'Caveat', 'Bad Script', 'Pacifico', 'Lobster', 'Playfair Display', 'Cormorant Garamond', 'Comfortaa', '']]];
+const fontOf = i => { const [k, , l] = FSET[i], v = get(k, l[0]) || l[0]; return v === 'app' ? '' : l.includes(v) ? v : l[0]; }, fam = f => `"${f}",${FONT[f][2]}`;
+const asked = new Set(['Inter', 'Great Vibes']); // these two come with the page
+function loadFont(f) { if (!f || asked.has(f)) return; asked.add(f); document.head.append(h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=' + f.replace(/ /g, '+') + FONT[f][1] + '&display=swap' })); }
+// the text size belongs to the device: a phone and a tablet need different ones
+const SIZE = 'planner-2027-size', okSize = v => v >= 80 && v <= 150 ? +v : 100; let size = 100; try { size = okSize(localStorage.getItem(SIZE)); } catch { }
+function type() {
+  const S = document.documentElement.style, a = fontOf(1), w = fontOf(0) || a, t = fontOf(2) || a, z = size / 100; [a, w, t].forEach(loadFont);
+  const v = { uf: fam(a), wf: fam(w), wk: w === a ? 1 : FONT[w][3], hf: fam(t), hk: FONT[t][4], tz: z, lh: Math.round(28 * z) + 'px', lw: Math.round(36 * z) + 'px' };
+  for (const k in v) S.setProperty('--' + k, v[k]);
+  refit();
+}
+// an iPhone or iPad zooms into any field with small text; this stops it there and leaves pinching alone
+if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name=viewport]').content += ',maximum-scale=1';
+function setSize(v) { size = okSize(v); try { localStorage.setItem(SIZE, size); } catch { } type(); }
 
 /* ---------- small controls ---------- */
 const A = (route, props, ...kids) => h('a', { href: '#' + route, ...props }, ...kids);
@@ -244,7 +266,7 @@ function table(k, cols, o = {}) {
   }
   function fill() { rows = []; body.replaceChildren(); arr(get(k)).forEach(r => mk({ ...obj(r) })); top(); }
   fill();
-  const heads = o.names ? cols.map((c, i) => h('th', {}, input(k + 'h' + i, 'Column heading', 'text', { placeholder: T('Heading') + ' ' + (i + 1) }))) : cols.map(c => h('th', { style: c[2] && c[2] !== 'text' ? `width:${o.tight || 132}px` : null }, c[1]));
+  const heads = o.names ? cols.map((c, i) => h('th', {}, input(k + 'h' + i, 'Column heading', 'text', { placeholder: T('Heading') + ' ' + (i + 1) }))) : cols.map(c => h('th', { style: c[2] && c[2] !== 'text' ? `width:calc(${o.tight || 132}px*var(--z))` : null }, c[1]));
   return h('div', { class: 'scroll' }, h('table', { class: o.names ? '' : 'stack' }, h('thead', {}, h('tr', {}, o.check && h('th', { style: 'width:44px' }), heads, h('th', { style: 'width:34px' }))), body));
 }
 
@@ -393,7 +415,7 @@ function yearTracker(t) {
   cells(); legend();
   return h('div', { class: 'g' }, box('w12', null, h('div', { class: 'in' }, grid)),
     box('w4', 'Color keys', h('p', { class: 'empty', style: 'padding-bottom:4px' }, 'Choose a colour, then tap days above.'), side),
-    box('w4', t === 'mood' ? 'My mood rating for the month' : 'Cycle length', M3.map((m, i) => h('div', { class: 'f', style: 'min-height:42px;padding:0 10px' }, h('span', { style: 'width:40px' }, m), t === 'mood' ? tight(rate(base + 'r' + i, '', 'face', 10, { hide: m })) : input(base + 'len' + i, T('Cycle length') + ', ' + m, 'number', { placeholder: 'days' })))),
+    box('w4', t === 'mood' ? 'My mood rating for the month' : 'Cycle length', M3.map((m, i) => h('div', { class: 'f', style: 'min-height:42px;padding:0 10px' }, h('span', { style: 'width:calc(42px*var(--z))' }, m), t === 'mood' ? tight(rate(base + 'r' + i, '', 'face', 10, { hide: m })) : input(base + 'len' + i, T('Cycle length') + ', ' + m, 'number', { placeholder: 'days' })))),
     text('w4 full', 'Notes', base + 'notes', 12));
 }
 const tight = e => { e.querySelectorAll('button').forEach(b => b.style.cssText = 'width:auto;flex:1;height:36px'); e.firstElementChild.style.width = '100%'; e.style.flex = 1; return e; };
@@ -502,7 +524,7 @@ function dayPage(s) {
     h('div', { class: 'g' }, h('div', { class: 'col w4' }, box('', 'Mood of the day', h('div', { class: 'in' }, moodPick(d)), area(b + 'moodnote', 'About your mood', '', 2)), box('grow', 'To do', h('div', { class: 'li' }, line(b + 'plan', 'Main plan', 'Main plan')), main), box('', 'For tomorrow', tom, send)),
       schedule(d, b),
       h('div', { class: 'col w4 full' }, box('', 'Meals and hydration', [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner'], ['s', 'Snacks']].map(f => field(b + 'm', f)), h('div', { class: 'in' }, glasses(d))),
-        hb.length ? box('', 'Habits', hb.map(r => h('label', { class: 'li' }, tick(r.id, d, r.name), h('span', { style: 'padding:5px 0' }, U(r.name))))) : '',
+        hb.length ? box('', 'Habits', hb.map(r => h('label', { class: 'li' }, tick(r.id, d, r.name), h('span', { class: 'mine', style: 'padding:5px 0' }, U(r.name))))) : '',
         h('div', { class: 'g' }, text('w6 half', 'What went well today', b + 'well', 4), text('w6 half', 'What can I improve', b + 'better', 4)), text('grow', 'Today’s notes', b + 'notes', 9)))];
 }
 
@@ -626,7 +648,7 @@ const entryName = (id, e) => String(get(`${id}-${e}|${PG[id]?.k || 't'}`, '')) |
 function entryCard(id, e) {
   const pic = h('div', { class: 'ph', style: 'aspect-ratio:3/4' }), b = `${id}-${e}|`, ph = get(b + 'ph'), r = +get(b + 'r', 0), pg = PG[id], s = id === 'notes' ? get(b + 'type') : pg.s && get(b + pg.s);
   if (ph) photoUrl(ph).then(u => u && pic.append(h('img', { src: u, alt: '' })));
-  return A(`${id}-${e}`, { class: 'card' }, ph && pic, h('div', { class: 't' }, U(entryName(id, e)), s && s !== entryName(id, e) && h('p', {}, id === 'notes' ? String(s) : U(s)), r ? h('p', { 'aria-label': TF('{x}: {i} of {n}', { x: T('Rating'), i: r, n: 5 }), style: 'color:var(--accent)' }, '★'.repeat(Math.min(5, r))) : ''));
+  return A(`${id}-${e}`, { class: 'card' }, ph && pic, h('div', { class: 't mine' }, U(entryName(id, e)), s && s !== entryName(id, e) && h('p', {}, id === 'notes' ? String(s) : U(s)), r ? h('p', { 'aria-label': TF('{x}: {i} of {n}', { x: T('Rating'), i: r, n: 5 }), style: 'color:var(--accent)' }, '★'.repeat(Math.min(5, r))) : ''));
 }
 function make(id, seed) { const e = uid(), k = id + '|list'; set(k, [e, ...arr(get(k))]); for (const f in seed || {}) set(`${id}-${e}|${f}`, seed[f]); location.hash = `${id}-${e}`; }
 function drop(id, e) {
@@ -656,7 +678,7 @@ function homePage() {
   const rings = [40, 58, 110, 128, 180, 198].map(y => `<circle cx="193" cy="${y}" r="4" fill="#22191a"/><circle cx="217" cy="${y}" r="4" fill="#22191a"/><rect x="192" y="${y - 3}" width="26" height="5" rx="2.5" fill="#cfb062"/>`).join('');
   const lines = (x, y, n, w) => [...Array(n)].map((_, i) => `<path d="M${x} ${y + i * 11}h${w}" stroke="var(--line)"/>`).join('');
   const art = `<svg viewBox="0 0 430 250" aria-hidden="true">${t.slice(1).map((c, i) => `<rect x="376" y="${24 + i * 18.5}" width="34" height="17" rx="6" fill="${c}"/>`).join('')}<rect x="20" y="8" width="368" height="260" rx="18" fill="var(--cover2)"/><rect x="28" y="16" width="352" height="250" rx="12" fill="var(--sheet)"/><rect x="32" y="16" width="170" height="250" rx="10" fill="var(--paper)"/><rect x="208" y="16" width="168" height="250" rx="10" fill="var(--paper)"/>
-<ellipse cx="78" cy="40" rx="40" ry="14" fill="var(--wash2)"/><text x="50" y="49" font-family="Great Vibes" font-size="27" fill="var(--ink)">${M3[d.getMonth()]} ${d.getDate()}</text>
+<ellipse cx="78" cy="40" rx="40" ry="14" fill="var(--wash2)"/><text x="50" y="49" style="font-family:var(--hf);font-size:calc(27px*var(--hk))" fill="var(--ink)">${M3[d.getMonth()]} ${d.getDate()}</text>
 <g fill="none" stroke="var(--line)"><rect x="44" y="64" width="62" height="70" rx="8"/><rect x="112" y="64" width="72" height="190" rx="8"/><rect x="44" y="142" width="62" height="112" rx="8"/><rect x="228" y="34" width="136" height="74" rx="8"/><rect x="228" y="116" width="136" height="138" rx="8"/>${lines(112, 82, 15, 72)}${lines(44, 160, 9, 62)}${lines(228, 136, 11, 136)}</g>
 <circle cx="75" cy="98" r="17" fill="var(--fill)"/><path d="M68 101q7 8 14 0M70 93v2M80 93v2" stroke="var(--ink)" fill="none" stroke-width="2" stroke-linecap="round"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${240 + i * 20} 82h13l-2 17h-9z" fill="${i < 4 ? 'var(--fill)' : 'none'}" stroke="var(--soft)"/>`).join('')}<path d="M240 50h70M240 62h92" stroke="var(--fill)" stroke-width="4" stroke-linecap="round"/>${rings}
 <path d="M301 236l62-122 13 7-62 121-15 9z" fill="${t[5]}"/><path d="M363 114l5-10q8-3 13 7l-5 10z" fill="var(--ink)"/><path d="M301 236l13 6-15 9z" fill="#e9cfa2"/></svg>`;
@@ -671,7 +693,7 @@ function homePage() {
       box('w4 full', 'Coming up', up.length ? up.slice(0, 7).map(([x, s, r]) => A(r, { class: 'up' }, h('span', {}, short(x)), h('div', {}, U(s)))) : h('p', { class: 'empty' }, 'Birthdays, trips and appointments for the next 60 days show here.'), A('important-dates', { class: 'lnk', style: 'padding:4px 16px' }, 'Add an important date')),
       box('w8', 'Habits this week', weekGrid('home|habits', thisWeek(), 'Habit', [], { min: 5, ph: 'For example, read 10 pages' })),
       (m => { m.className = 'mini b w4 full'; return m; })(mini(d.getFullYear() < YEAR ? 0 : d.getFullYear() > YEAR ? 11 : d.getMonth())),
-      box('w12', A('yearly-goals', {}, TF('Goals for {y}', { y: YEAR })), g.length ? h('div', { class: 'in chips' }, g.map(r => A('yearly-goals', { class: 'pill', style: r.d ? 'text-decoration:line-through;color:var(--soft)' : 'min-height:40px;border-radius:20px;padding-block:6px' }, U(r.t)))) : h('p', { class: 'empty' }, 'Nothing here yet. ', A('yearly-goals', { class: 'lnk' }, 'Write your first goal'))))];
+      box('w12', A('yearly-goals', {}, TF('Goals for {y}', { y: YEAR })), g.length ? h('div', { class: 'in chips' }, g.map(r => A('yearly-goals', { class: 'pill mine', style: r.d ? 'text-decoration:line-through;color:var(--soft)' : 'min-height:40px;border-radius:20px;padding-block:6px' }, U(r.t)))) : h('p', { class: 'empty' }, 'Nothing here yet. ', A('yearly-goals', { class: 'lnk' }, 'Write your first goal'))))];
 }
 
 /* ---------- added pages: any page can be followed by more. Kept as "route|pages": [{id, t}], each page writes under "route-x<id>|" ---------- */
@@ -701,7 +723,7 @@ function picker(root, i) {
     out.replaceChildren(...papers.length ? [h('h3', {}, 'Papers and lists'), h('div', { class: 'cards', style: '--cw:96px' }, papers.map(t => h('button', { class: 'card tmpl', svg: thumb(t), onclick: () => addPage(root, i, 'n:' + t) }, t)))] : [], ...grp.flatMap(([t, v]) => [h('h3', {}, t), h('div', { class: 'cards', style: '--cw:150px' }, v.map(([p, l]) => h('button', { class: 'card', onclick: () => addPage(root, i, 'p:' + p) }, l)))]), papers.length + grp.length ? '' : h('p', { class: 'empty' }, 'No such page.'));
   }
   go(); q.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); d.close(); } };
-  d.replaceChildren(h('div', { style: 'display:flex;align-items:center;justify-content:space-between;margin-bottom:8px' }, h('h2', { style: 'margin:0;font:400 36px/1.2 "Great Vibes",cursive' }, 'Add a page'), h('button', { class: 'ib', 'aria-label': 'Close', svg: ico('x'), onclick: () => d.close() })), q, out); d.showModal(); d.scrollTop = 0;
+  d.replaceChildren(h('div', { style: 'display:flex;align-items:center;justify-content:space-between;margin-bottom:8px' }, h('h2', { style: 'margin:0;font:400 calc(36px*var(--hk))/1.2 var(--hf)' }, 'Add a page'), h('button', { class: 'ib', 'aria-label': 'Close', svg: ico('x'), onclick: () => d.close() })), q, out); d.showModal(); d.scrollTop = 0;
 }
 function pager(r) {
   const lf = $('#leaf'); lf.replaceChildren(); if (!canAdd(r)) return '';
@@ -779,13 +801,15 @@ function render() {
   $('#view').replaceChildren(...[out, pager(r)].flat(9).filter(x => x != null && x !== false && x !== ''));
   document.title = id === 'home' ? T('Planner') + ' ' + YEAR : `${name(r)} – ${T('Planner')} ${YEAR}`;
   nav(id, a); document.body.classList.remove('nav'); if (lastR !== r && lastR) scrollTo(0, 0); lastR = r;
-  if (!CSS.supports('field-sizing', 'content')) document.querySelectorAll('#view textarea').forEach(fit);
+  refit();
   document.querySelectorAll('#view input').forEach(faint);
   if (dir) fly(old, y, dir);
 }
 // an empty date shows its mm/dd pattern: keep it pale
 const faint = t => { if (t.type === 'date' || t.type === 'time') t.classList.toggle('nil', !t.value); };
 document.addEventListener('input', e => faint(e.target));
+function refit() { if (!CSS.supports('field-sizing', 'content')) document.querySelectorAll('#view textarea').forEach(fit); }
+document.fonts?.addEventListener?.('loadingdone', () => refit());
 const fit = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
 if (!CSS.supports('field-sizing', 'content')) document.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') fit(e.target); });
 function nav(id, a) {
@@ -804,6 +828,17 @@ function nav(id, a) {
 }
 
 /* ---------- colours and settings ---------- */
+let fontRow = ''; // the open list of fonts
+function fontPart() {
+  const a = fontOf(1), list = FSET.map(([k, title, l], n) => {
+    const now = fontOf(n), look = (f, px) => `font-family:${fam(f || a)};font-size:${Math.round(n === 2 ? px * 1.7 * FONT[f || a][4] : px * (n ? 1 : FONT[f || a][3]))}px`;
+    return h('details', { class: 'fnt', name: 'fonts', open: fontRow === k, ontoggle() { if (this.open) { fontRow = k; l.forEach(loadFont); } else if (fontRow === k) fontRow = ''; } }, h('summary', {}, h('span', {}, title), h('b', { style: look(now, 16) }, now ? U(now) : 'As in the app')),
+      h('div', { role: 'group', 'aria-label': title }, l.map(f => h('button', { class: f === now ? 'on' : null, 'aria-pressed': f === now, onclick() { set(k, f === l[0] ? '' : f || 'app'); type(); const p = $('#panel'), y = p.scrollTop; panel(); p.scrollTop = y; } }, h('span', { style: look(f, 18) }, 'My day'), h('small', {}, f ? U(f) : 'As in the app')))));
+  });
+  const smp = h('div', { class: 'b smp' }, h('h2', {}, 'Block title'), h('textarea', { class: 'lined', style: '--r:2', readOnly: true, tabindex: -1, 'aria-label': 'Example', value: T('This is how your entries will look.') }));
+  const o = h('output', {}, size + '%'), r = h('input', { type: 'range', min: 80, max: 150, step: 5, value: size, 'aria-label': 'Text size', oninput() { setSize(this.value); o.textContent = size + '%'; } });
+  return [h('h3', {}, 'Fonts'), list, h('h3', {}, 'Text size'), h('div', { class: 'size' }, h('span', { style: 'font-size:14px' }, 'A'), r, h('span', { style: 'font-size:24px' }, 'A'), o), smp, h('p', { class: 'quiet' }, 'Lines grow together with the text. Each device keeps its own size.')];
+}
 const langPick = c => h('select', { class: c, 'aria-label': 'Language', onchange() { set('set|lang', this.value); speak(); render(); if (!$('#panel').hidden) panel(); } }, Object.entries(LANGS).map(([k, v]) => h('option', { value: k, selected: k === lang }, U(v[0]))));
 function panel() {
   document.body.classList.remove('nav'); const p = $('#panel'); p.hidden = false;
@@ -815,6 +850,7 @@ function panel() {
   p.replaceChildren(...[h('button', { class: 'ib', style: 'float:right', 'aria-label': 'Close', svg: ico('x'), onclick: shut }), h('h2', {}, 'Colours'),
     h('div', { class: 'pre' }, Object.entries(PRE).map(([t, v]) => h('button', { class: v.join() === c.join() ? 'on' : null, onclick: () => put(v) }, h('i', {}, v.map(x => h('b', { style: 'background:' + x }))), t))),
     h('h3', {}, 'Any colour you like'), row(0, 'Cover'), row(1, 'Tabs and marks'), row(2, 'Paper'),
+    fontPart(),
     h('h3', {}, 'Language'), langPick('q'),
     h('h3', {}, 'Week starts on'), two('set|sow', [['mon', 'Monday'], ['sun', 'Sunday']], 'mon'), h('h3', {}, 'Clock'), two('set|h12', [[true, '1 PM'], [false, '13:00']], H12), h('h3', {}, 'Your name'), n,
     sync && sync.section(),
