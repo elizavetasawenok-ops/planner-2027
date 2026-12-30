@@ -2,8 +2,22 @@
 {
 /* Planner for one year. To make next year's edition, change YEAR and the database name. */
 const YEAR = 2027, DB = 'planner-2027';
-const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const M3 = MON.map(m => m.slice(0, 3)), DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+/* ---------- language: English text is the key, lang.js holds the rest. What people write is never translated ---------- */
+const LANGS = { en: ['English', 'en-GB'], ru: ['Русский', 'ru'], uk: ['Українська', 'uk'], es: ['Español', 'es'], de: ['Deutsch', 'de'], fr: ['Français', 'fr'], pt: ['Português', 'pt-BR'] };
+let lang = 'en', LOC = 'en-GB', dict = new Map(), MON, M3, DAYS, D3, D1;
+const T = s => dict.get(s) ?? s;
+const TF = (s, v) => T(s).replace(/\{(\w+)\}/g, (_, k) => v[k]);
+const U = s => document.createTextNode(String(s ?? '')); // the person's own words
+function setLang(l) {
+  lang = LANGS[l] ? l : 'en'; LOC = LANGS[lang][1]; const i = Object.keys(LANGS).indexOf(lang), cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  dict = new Map(i ? (window.PLANNER_TEXT || []).map(r => [r[0], r[i]]) : []);
+  const f = (o, d) => cap(new Intl.DateTimeFormat(LOC, o).format(d).replace(/\.$/, '')), days = [...Array(7)].map((_, d) => new Date(2027, 7, d + 1, 12)), months = [...Array(12)].map((_, m) => new Date(2027, m, 5, 12));
+  MON = months.map(d => f({ month: 'long' }, d)); M3 = lang === 'en' ? MON.map(m => m.slice(0, 3)) : months.map(d => f({ month: 'short' }, d)).map(m => lang === 'fr' ? m : m.slice(0, 3));
+  DAYS = days.map(d => f({ weekday: 'long' }, d)); D3 = days.map(d => f({ weekday: 'short' }, d)); D1 = /ru|uk|de/.test(lang) ? D3 : days.map(d => f({ weekday: 'narrow' }, d));
+  document.documentElement.lang = lang;
+}
+setLang('en');
+const guess = () => (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2).toLowerCase()).find(l => LANGS[l]) || 'en';
 const $ = s => document.querySelector(s);
 const arr = v => Array.isArray(v) ? v : [];
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
@@ -18,9 +32,9 @@ function h(tag, props, ...kids) {
     if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
     else if (k === 'value' || k === 'checked') e[k] = v;
     else if (k === 'svg') e.insertAdjacentHTML('afterbegin', v); // only fixed strings from this file
-    else e.setAttribute(k, v === true ? '' : v);
+    else e.setAttribute(k, v === true ? '' : /^(aria-label|title|placeholder|data-l|alt)$/.test(k) ? T(v) : v);
   }
-  e.append(...kids.flat(9).filter(k => k != null && k !== false));
+  e.append(...kids.flat(9).filter(k => k != null && k !== false).map(k => typeof k === 'string' ? T(k) : k));
   return e;
 }
 const P = {
@@ -28,7 +42,7 @@ const P = {
   day:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',
   life:'M12 20s-8-4.8-8-10.4A4.4 4.4 0 0112 7a4.4 4.4 0 018 2.6C20 15.2 12 20 12 20z', fit:'M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12', prod:'M4 20V13h4v7M10 20V9h4v11M16 20V4h4v16',
   notes:'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7', star:'M6 3h12v18l-6-5-6 5z', tune:'M12 3a9 9 0 000 18c1.6 0 2-1 1.6-2-.6-1.4.2-2.6 1.8-2.6H18c2 0 3-1.6 3-4C21 7 17 3 12 3zM7.5 12h.01M9.5 8h.01M14.5 7.5h.01',
-  find:'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l4.5 4.5', menu:'M4 7h16M4 12h16M4 17h16', x:'M6 6l12 12M18 6L6 18', l:'M15 5l-7 7 7 7', r:'M9 5l7 7-7 7', plus:'M12 5v14M5 12h14',
+  globe:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3.500 6 3.500 9s-.5 6-3.500 9c-3-3-3.500-6-3.500-9s.5-6 3.500-9z', user:'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 3.500-6 8-6s8 2 8 6', find:'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l4.5 4.5', menu:'M4 7h16M4 12h16M4 17h16', x:'M6 6l12 12M18 6L6 18', l:'M15 5l-7 7 7 7', r:'M9 5l7 7-7 7', plus:'M12 5v14M5 12h14',
   cam:'M4 8h4l1.500-3h5L16 8h4v11H4zM12 10a3.500 3.500 0 100 7 3.500 3.500 0 000-7z',
   pen:'M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19zM14 6.500l3.500 3.500', marker:'M9 14l8.500-10L21 7l-10 8.500zM9 14l2 1.500-2.500 3H5zM3 21h9', erase:'M9 19L3.500 13.500 13 4l7.500 7.500L13 19zM8 9l7.500 7.500M9 19h11', undo:'M9 5L4 10l5 5M4 10h10a5.500 5.500 0 010 11h-3', redo:'M15 5l5 5-5 5M20 10H10a5.500 5.500 0 000 11h3',
   pick:'M5 3l14 8-6 1.500L10 19z', hand:'M8 13V6a1.500 1.500 0 013 0v5V4.500a1.500 1.500 0 013 0V11 6a1.500 1.500 0 013 0v8c0 4-2 7-6 7-3 0-4.500-1.500-6-4l-2-3.500a1.500 1.500 0 012.500-1.500z', bin:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'
@@ -44,7 +58,7 @@ function set(k, v) {
   blank(v) ? mem.delete(k) : mem.set(k, v);
   dirty.add(k); status('Saving…'); clearTimeout(timer); timer = setTimeout(flush, 200);
 }
-const status = (t, bad) => { const s = $('#save'); s.textContent = t; s.style.color = bad ? 'var(--accent)' : ''; };
+const status = (t, bad) => { const s = $('#save'); s.textContent = T(t); s.style.color = bad ? 'var(--accent)' : ''; };
 const saved = () => idb ? status('Saved on this device') : status('Not saved: this browser blocks storage. Download a copy before you leave.', true);
 function flush() {
   clearTimeout(timer);
@@ -132,7 +146,9 @@ const clampDay = d => d < FIRST ? D(YEAR, 0, 1) : d > LAST ? D(YEAR, 11, 31) : d
 const today = () => clampDay(new Date());
 const order = () => [...Array(7)].map((_, i) => (i + sow()) % 7);
 const mdays = m => new Date(YEAR, m + 1, 0).getDate();
-const short = d => `${d.getDate()} ${M3[d.getMonth()]}`;
+const short = d => lang === 'en' ? `${d.getDate()} ${M3[d.getMonth()]}` : new Intl.DateTimeFormat(LOC, { day: 'numeric', month: 'short' }).format(d);
+const longDate = d => new Intl.DateTimeFormat(LOC, { day: 'numeric', month: 'long' }).format(d), fullDate = d => new Intl.DateTimeFormat(LOC, { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+const WN = n => T('W') + n;
 const dk = d => 'day-' + iso(d) + '|';
 const isToday = d => iso(d) === iso(new Date());
 const thisMonth = () => { const t = today(); return t.getFullYear() < YEAR ? 1 : t.getFullYear() > YEAR ? 12 : t.getMonth() + 1; };
@@ -219,7 +235,7 @@ function table(k, cols, o = {}) {
   }
   function fill() { rows = []; body.replaceChildren(); arr(get(k)).forEach(r => mk({ ...obj(r) })); top(); }
   fill();
-  const heads = o.names ? cols.map((c, i) => h('th', {}, input(k + 'h' + i, 'Column heading', 'text', { placeholder: 'Heading ' + (i + 1) }))) : cols.map(c => h('th', { style: c[2] && c[2] !== 'text' ? `width:${o.tight || 132}px` : null }, c[1]));
+  const heads = o.names ? cols.map((c, i) => h('th', {}, input(k + 'h' + i, 'Column heading', 'text', { placeholder: T('Heading') + ' ' + (i + 1) }))) : cols.map(c => h('th', { style: c[2] && c[2] !== 'text' ? `width:${o.tight || 132}px` : null }, c[1]));
   return h('div', { class: 'scroll' }, h('table', { class: o.names ? '' : 'stack' }, h('thead', {}, h('tr', {}, o.check && h('th', { style: 'width:44px' }), heads, h('th', { style: 'width:34px' }))), body));
 }
 
@@ -231,13 +247,13 @@ function weekGrid(k, wk, name, extra = [], o = {}) {
   function mk(r) {
     const f = (c, l) => h('textarea', { rows: 1, 'aria-label': l, value: r[c] || '', placeholder: phone() ? (c === 'name' && !rows.length && o.ph || l) : c === 'name' && !rows.length ? o.ph : null, oninput() { r[c] = this.value; save(); top(); } });
     const tr = h('tr', {}, h('td', {}, f('name', name)), extra.map(([c, l]) => h('td', { class: 'opt' }, f(c, l))),
-      ds.map(d => h('td', { class: 'c' }, tick(r.id, d, `${name}, ${DAYS[d.getDay()]}`))),
+      ds.map(d => h('td', { class: 'c' }, tick(r.id, d, `${T(name)}, ${DAYS[d.getDay()]}`))),
       h('td', { class: 't' }, xbtn('Delete row', () => { if (!live(r)) return; const was = rows.filter(live).map(q => ({ ...q })); rows.splice(rows.indexOf(r), 1); tr.remove(); save(); top(); toast('Row deleted', () => { set(k, was); fill(); }); })));
     rows.push(r); body.append(tr);
   }
   function fill() { rows = []; body.replaceChildren(); arr(get(k)).forEach(r => mk({ ...obj(r) })); top(); }
   fill();
-  return h('div', {}, h('table', { class: 'wk' }, h('thead', {}, h('tr', {}, h('th', {}, name), extra.map(e => h('th', { class: 'opt', style: 'width:20%' }, e[1])), ds.map(d => h('th', { class: 'c' + (isToday(d) ? ' now' : ''), style: 'width:var(--cc,40px)', title: short(d) }, DAYS[d.getDay()][0])), h('th', { style: 'width:34px' }))), body));
+  return h('div', {}, h('table', { class: 'wk' }, h('thead', {}, h('tr', {}, h('th', {}, name), extra.map(e => h('th', { class: 'opt', style: 'width:20%' }, e[1])), ds.map(d => h('th', { class: 'c' + (isToday(d) ? ' now' : ''), style: 'width:var(--cc,40px)', title: short(d) }, D1[d.getDay()])), h('th', { style: 'width:34px' }))), body));
 }
 function tick(id, d, label) {
   const k = dk(d) + 'ck';
@@ -248,14 +264,14 @@ function tick(id, d, label) {
 const face = i => { const c = 15.5 - (i - 1) * .1, q = 19.5 - (i - 1) * .95; return `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8.8 9.2v.9M15.2 9.2v.9M8 ${c}Q12 ${q} 16 ${c}"/></svg>`; };
 const G = { star:'<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17l-5.6 3.2 1.2-6.3L3 9.6l6.3-.8z"/></svg>', drop:'<svg viewBox="0 0 24 24"><path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 01-13 0C5.500 10 12 3 12 3z"/></svg>', fire:'<svg viewBox="0 0 24 24"><path d="M13 3c.5 3.500 5.800 5.500 5.800 11A6.800 6.800 0 0112 21a6.800 6.800 0 01-6.800-7c0-2.500 1.500-4 2.300-5.500.8 1 1.200 1.700 1.500 2.700C11 9.500 13.200 7 13 3z"/><path class="in1" d="M12 14.500c1.500 1.200 2 2.200 2 3.200a2 2 0 01-4 0c0-1 .8-2 2-3.200z"/></svg>', dot:'<svg viewBox="0 0 24 24"><path d="M0 12h7M17 12h7"/><circle class="dot" cx="12" cy="12" r="5"/></svg>' };
 function rate(k, label, icon = 'star', n = 5, o = {}) {
-  const bs = [...Array(n)].map((_, i) => h('button', { 'aria-label': `${o.hide || label}: ${i + 1} of ${n}`, svg: icon === 'face' ? face(i + 1) : G[icon], onclick() { set(k, +get(k, 0) === i + 1 ? 0 : i + 1); paint(); } }));
+  const bs = [...Array(n)].map((_, i) => h('button', { 'aria-label': TF('{x}: {i} of {n}', { x: T(o.hide || label), i: i + 1, n }), svg: icon === 'face' ? face(i + 1) : G[icon], onclick() { set(k, +get(k, 0) === i + 1 ? 0 : i + 1); paint(); } }));
   const paint = () => bs.forEach((b, i) => { const v = +get(k, 0), y = icon === 'star' || icon === 'drop' || icon === 'fire' ? i < v : i + 1 === v; b.classList.toggle('on', y); b.setAttribute('aria-pressed', y); });
   paint(); return h('div', { class: 'rate' }, label && h('span', {}, label), h('div', {}, bs));
 }
 const GL = '<svg viewBox="0 0 24 30"><path class="wtr" stroke="none" d="M5 10h14l-1.500 16h-11z"/><path d="M3 3h18l-2.500 24h-13zM4 10c3-2 5 2 8 0s5-1 8 0"/></svg>';
 function glasses(d, n = 10) {
-  const k = dk(d) + 'water', cap = h('span', { class: 'quiet' }), bs = [...Array(n)].map((_, i) => h('button', { 'aria-label': `${i + 1} glasses of water`, svg: GL, onclick() { set(k, +get(k, 0) === i + 1 ? i : i + 1); paint(); } }));
-  const paint = () => { const v = +get(k, 0); bs.forEach((b, i) => { b.classList.toggle('on', i < v); b.setAttribute('aria-pressed', i < v); }); cap.textContent = v ? `${v} of ${n} glasses` : 'Tap a glass when you drink one'; };
+  const k = dk(d) + 'water', cap = h('span', { class: 'quiet' }), bs = [...Array(n)].map((_, i) => h('button', { 'aria-label': TF('Glasses of water: {n}', { n: i + 1 }), svg: GL, onclick() { set(k, +get(k, 0) === i + 1 ? i : i + 1); paint(); } }));
+  const paint = () => { const v = +get(k, 0); bs.forEach((b, i) => { b.classList.toggle('on', i < v); b.setAttribute('aria-pressed', i < v); }); cap.textContent = v ? TF('{v} of {n} glasses', { v, n }) : T('Tap a glass when you drink one'); };
   paint(); return h('div', {}, h('div', { class: 'glass' }, bs), cap);
 }
 function chips(k, label, opts) {
@@ -271,7 +287,7 @@ function photo(k, label, ratio = '3/4') {
   const el = h('div', { class: 'ph', style: 'aspect-ratio:' + ratio });
   async function paint() {
     const id = get(k), u = id && await photoUrl(id);
-    el.replaceChildren(u ? h('img', { src: u, alt: label }) : h('span', {}, '+ ' + label), h('input', { type: 'file', accept: 'image/*', 'aria-label': (u ? 'Replace: ' : 'Add: ') + label, async onchange() { const p = this.files[0] && await addPhoto(this.files[0]); if (p) { set(k, p); paint(); } } }),
+    el.replaceChildren(u ? h('img', { src: u, alt: label }) : h('span', {}, '+ ' + T(label)), h('input', { type: 'file', accept: 'image/*', 'aria-label': T(u ? 'Replace' : 'Add') + ': ' + T(label), async onchange() { const p = this.files[0] && await addPhoto(this.files[0]); if (p) { set(k, p); paint(); } } }),
       u ? xbtn('Remove photo', () => { set(k, ''); paint(); toast('Photo removed', () => { set(k, id); paint(); }); }) : '');
   }
   paint(); return el;
@@ -284,16 +300,16 @@ function gallery(k, fs, o = {}) {
   function paint() {
     el.replaceChildren(...items().map(it => {
       const pic = h('div', { class: 'ph', style: o.board ? null : 'aspect-ratio:' + (o.ratio || '3/4') });
-      const put = async () => { const u = it.ph && await photoUrl(it.ph); pic.replaceChildren(u ? h('img', { src: u, alt: it.t || o.label || 'Photo' }) : h('span', { style: 'padding:20px' }, '+ Photo'), h('input', { type: 'file', accept: 'image/*', 'aria-label': 'Choose a photo', async onchange() { const p = this.files[0] && await addPhoto(this.files[0]); if (p) { it.ph = p; up(it.id, 'ph', p); put(); } } }), xbtn('Delete card', () => { const was = items(); save(was.filter(i => i.id !== it.id)); paint(); toast('Card deleted', () => { save(was); paint(); }); })); };
+      const put = async () => { const u = it.ph && await photoUrl(it.ph); pic.replaceChildren(u ? h('img', { src: u, alt: it.t || o.label || 'Photo' }) : h('span', { style: 'padding:20px' }, '+ ' + T('Photo')), h('input', { type: 'file', accept: 'image/*', 'aria-label': 'Choose a photo', async onchange() { const p = this.files[0] && await addPhoto(this.files[0]); if (p) { it.ph = p; up(it.id, 'ph', p); put(); } } }), xbtn('Delete card', () => { const was = items(); save(was.filter(i => i.id !== it.id)); paint(); toast('Card deleted', () => { save(was); paint(); }); })); };
       if (it.ph || !o.board) put(); else pic.style.display = 'none';
       return h('div', { class: 'card' }, pic, fs.map(([c, l, type = 'text']) => type === 'star' ? h('div', { class: 'f' }, stars(it.r || 0, v => up(it.id, 'r', v))) : h('label', { class: 'f' }, !o.board && h('span', {}, l), h(type === 'text' ? 'textarea' : 'input', { type: type === 'text' ? null : type, rows: type === 'text' ? 1 : null, step: 'any', 'aria-label': l, placeholder: o.board ? l : null, value: it[c] || '', oninput() { up(it.id, c, this.value); } }))),
         o.board && !it.ph && xbtn('Delete card', () => { const was = items(); save(was.filter(i => i.id !== it.id)); paint(); toast('Card deleted', () => { save(was); paint(); }); }));
-    }), o.board || o.many ? h('label', { class: 'card new ph', style: 'cursor:pointer' }, '+ Add photos', h('input', { type: 'file', accept: 'image/*', multiple: true, 'aria-label': 'Add photos', onchange() { pics([...this.files]); } })) : '',
-      !o.many || o.board ? h('button', { class: 'card new', onclick() { save([...items(), { id: uid() }]); paint(); } }, o.board ? '+ Add words' : '+ ' + (o.add || 'Add')) : '');
+    }), o.board || o.many ? h('label', { class: 'card new ph', style: 'cursor:pointer' }, '+ ' + T('Add photos'), h('input', { type: 'file', accept: 'image/*', multiple: true, 'aria-label': 'Add photos', onchange() { pics([...this.files]); } })) : '',
+      !o.many || o.board ? h('button', { class: 'card new', onclick() { save([...items(), { id: uid() }]); paint(); } }, o.board ? '+ ' + T('Add words') : '+ ' + T(o.add || 'Add')) : '');
   }
   paint(); return el;
 }
-function stars(v, fn) { const bs = [1, 2, 3, 4, 5].map(i => h('button', { 'aria-label': i + ' of 5 stars', svg: G.star, onclick() { v = v === i ? 0 : i; fn(v); p(); } })), p = () => bs.forEach((b, i) => b.classList.toggle('on', i < v)); p(); return h('div', { class: 'rate' }, h('div', {}, bs)); }
+function stars(v, fn) { const bs = [1, 2, 3, 4, 5].map(i => h('button', { 'aria-label': TF('{x}: {i} of {n}', { x: T('Rating'), i, n: 5 }), svg: G.star, onclick() { v = v === i ? 0 : i; fn(v); p(); } })), p = () => bs.forEach((b, i) => b.classList.toggle('on', i < v)); p(); return h('div', { class: 'rate' }, h('div', {}, bs)); }
 
 /* drawing for finger, pencil or mouse. A stroke is {c: colour, w: width, p: [x, y, ...], a: 1 for marker} */
 let pen = { tool: 'pen', c: 'ink', w: 3 };
@@ -331,7 +347,7 @@ function ink(k, cls = '') {
     const free = isHex(pen.c) && !['#3f7fbf', '#4f9a63', '#e0a02e'].includes(pen.c);
     tools.replaceChildren(btn('undo', 'Undo', () => hop(past, next), { off: !past.length }), btn('redo', 'Redo', () => hop(next, past), { off: !next.length }), h('i', { class: 'sep' }),
       tool('pen', 'Pen'), tool('marker', 'Marker'), tool('erase', 'Eraser'), tool('pick', 'Select, move or restyle a line'), tool('hand', 'Scroll without drawing'), h('i', { class: 'sep' }),
-      ...[[2, 5], [3, 8], [6, 13], [10, 19]].map(([w, d]) => h('button', { class: 'tb sz' + (pen.w === w ? ' on' : ''), title: 'Line width', 'aria-label': 'Line width ' + w, 'aria-pressed': String(pen.w === w), onclick: () => style({ w }) }, h('i', { style: `width:${d}px;height:${d}px` }))), h('i', { class: 'sep' }),
+      ...[[2, 5], [3, 8], [6, 13], [10, 19]].map(([w, d]) => h('button', { class: 'tb sz' + (pen.w === w ? ' on' : ''), title: 'Line width', 'aria-label': T('Line width') + ' ' + w, 'aria-pressed': String(pen.w === w), onclick: () => style({ w }) }, h('i', { style: `width:${d}px;height:${d}px` }))), h('i', { class: 'sep' }),
       ...['ink', 'accent', '#3f7fbf', '#4f9a63', '#e0a02e'].map(c => h('button', { class: 'pc' + (pen.c === c ? ' on' : ''), style: '--k:' + css(c), 'aria-label': 'Pen colour', onclick: () => style({ c }) })),
       h('input', { type: 'color', class: 'sw', title: 'Any colour', 'aria-label': 'Any pen colour', style: free ? 'box-shadow:0 0 0 2px var(--accent)' : null, value: free ? pen.c : '#c2408a', onchange() { style({ c: this.value }); } }), h('i', { class: 'sep' }),
       btn('bin', sel >= 0 ? 'Delete the selected line' : 'Clear the page', () => { if (sel >= 0) { const i = sel; sel = -1; return commit(S.filter((_, j) => j !== i)); } if (S.length) { commit([]); toast('Drawing cleared', () => hop(past, next)); } }, { off: !S.length }));
@@ -342,29 +358,33 @@ function ink(k, cls = '') {
 const inkBox = (w, title, k, cls) => box(w, title, ink(k, cls));
 
 /* ---------- mood and period keys ---------- */
-const KEYS = { mood: [['a', 'Great', '#f29a5b'], ['b', 'Good', '#f6cf65'], ['c', 'Okay', '#a5cfa0'], ['d', 'Low', '#86aeda'], ['e', 'Awful', '#9a86bd']], period: [['a', 'Spotting', '#f3c1c1'], ['b', 'Light', '#e88f92'], ['c', 'Medium', '#d1525b'], ['d', 'Heavy', '#962a3c'], ['e', 'Ovulation', '#8fb4d9']] };
-const keys = t => { const v = arr(get(t + '-tracker|keys')).map(obj).filter(x => isHex(x.c)); return v.length ? v : KEYS[t].map(([id, n, c]) => ({ id, n, c })); };
-const keyCol = (t, d) => keys(t).find(x => x.id === get(dk(d) + t))?.c;
+const KEYS = { mood: [['a', 'Great', '#f29a5b', '😄'], ['f', 'In love', '#f2a0b5', '🥰'], ['b', 'Good', '#f6cf65', '🙂'], ['g', 'Calm', '#8fcfc0', '😌'], ['c', 'Okay', '#a5cfa0', '😐'], ['h', 'Tired', '#b9b4c7', '😴'], ['d', 'Low', '#86aeda', '😔'], ['i', 'Anxious', '#6fa3b5', '😰'], ['j', 'Angry', '#e0605a', '😡'], ['e', 'Awful', '#9a86bd', '😭']], period: [['a', 'Spotting', '#f3c1c1'], ['b', 'Light', '#e88f92'], ['c', 'Medium', '#d1525b'], ['d', 'Heavy', '#962a3c'], ['e', 'Ovulation', '#8fb4d9']] };
+const keys = t => {
+  const v = arr(get(t + '-tracker|keys')).map(obj).filter(x => isHex(x.c)), std = KEYS[t].map(([id, n, c, e]) => e ? { id, n: T(n), c, e } : { id, n: T(n), c }); if (!v.length) return std;
+  if (t !== 'mood' || v.some(x => 'e' in x)) return v; // lists saved before moods had faces get them now
+  return [...v.map(x => ({ ...x, e: std.find(s => s.id === x.id)?.e || '' })), ...std.filter(s => 'fghij'.includes(s.id))];
+};
+const keyOf = (t, d) => keys(t).find(x => x.id === get(dk(d) + t));
 function moodPick(d, after) {
-  const el = h('div', { class: 'chips' }), k = dk(d) + 'mood', paint = () => el.replaceChildren(...keys('mood').map(m => h('button', { class: 'mchip' + (get(k) === m.id ? ' on' : ''), 'aria-pressed': get(k) === m.id, style: '--k:' + m.c, onclick() { set(k, get(k) === m.id ? '' : m.id); paint(); after?.(); } }, h('i'), m.n || 'Mood')));
+  const el = h('div', { class: 'faces' }), k = dk(d) + 'mood', paint = () => el.replaceChildren(...keys('mood').map(m => { const n = m.n || T('Mood'), on = get(k) === m.id; return h('button', { class: on ? 'on' : null, 'aria-pressed': String(on), 'aria-label': n, title: n, style: '--k:' + m.c, onclick() { set(k, get(k) === m.id ? '' : m.id); paint(); el.children[keys('mood').findIndex(x => x.id === m.id)]?.focus(); after?.(); } }, m.e ? U(m.e) : h('i')); }));
   paint(); return el;
 }
 function yearTracker(t) {
   const base = t + '-tracker|'; let brush = keys(t)[0].id;
-  const grid = h('div', { class: 'yr' }), side = h('div');
+  const grid = h('div', { class: 'yr ' + t }), side = h('div');
   const cells = () => grid.replaceChildren(h('span'), ...[...Array(31)].map((_, i) => h('span', {}, i + 1)), ...M3.flatMap((m, mi) => [h('span', { 'aria-label': m }, m[0], h('i', {}, m.slice(1))), ...[...Array(31)].map((_, i) => {
-    if (i >= mdays(mi)) return h('span'); const d = D(YEAR, mi, i + 1), c = keyCol(t, d);
-    return h('button', { style: c ? '--k:' + c : null, class: isToday(d) ? 'today' : null, title: short(d), 'aria-label': `${short(d)}: ${keys(t).find(x => x.id === get(dk(d) + t))?.n || 'empty'}`, onclick() { const k = dk(d) + t; set(k, get(k) === brush ? '' : brush); const n = keyCol(t, d); n ? this.style.setProperty('--k', n) : this.style.removeProperty('--k'); } });
+    if (i >= mdays(mi)) return h('span'); const d = D(YEAR, mi, i + 1), c = keyOf(t, d);
+    return h('button', { style: c ? '--k:' + c.c : null, class: isToday(d) ? 'today' : null, title: short(d), 'aria-label': `${short(d)}: ${keys(t).find(x => x.id === get(dk(d) + t))?.n || T('empty')}`, onclick() { const k = dk(d) + t; set(k, get(k) === brush ? '' : brush); const n = keyOf(t, d); n ? this.style.setProperty('--k', n.c) : this.style.removeProperty('--k'); this.textContent = n?.e || ''; } }, c?.e ? U(c.e) : '');
   })]));
   const save = v => { set(base + 'keys', v); cells(); };
-  const legend = () => side.replaceChildren(...keys(t).map(m => h('div', { class: 'key' }, h('input', { type: 'radio', class: 'ck brush', name: 'brush', 'aria-label': 'Paint with ' + m.n, checked: m.id === brush, onchange() { brush = m.id; } }),
-    h('input', { type: 'color', class: 'sw', value: m.c, 'aria-label': 'Colour for ' + m.n, onchange() { save(keys(t).map(x => x.id === m.id ? { ...x, c: this.value } : x)); } }), h('input', { type: 'text', value: m.n, 'aria-label': 'Name of this colour', oninput() { set(base + 'keys', keys(t).map(x => x.id === m.id ? { ...x, n: this.value } : x)); } }),
+  const legend = () => side.replaceChildren(...keys(t).map(m => h('div', { class: 'key' }, h('input', { type: 'radio', class: 'ck brush', name: 'brush', 'aria-label': TF('Paint with {x}', { x: m.n }), checked: m.id === brush, onchange() { brush = m.id; } }),
+    h('input', { type: 'color', class: 'sw', value: m.c, 'aria-label': TF('Colour for {x}', { x: m.n }), onchange() { save(keys(t).map(x => x.id === m.id ? { ...x, c: this.value } : x)); } }), t === 'mood' && h('input', { type: 'text', class: 'emo', value: m.e || '', 'aria-label': 'Emoji', oninput() { const e = [...new Intl.Segmenter().segment(this.value.trim())].pop()?.segment || ''; this.value = e; save(keys(t).map(x => x.id === m.id ? { ...x, e } : x)); } }), h('input', { type: 'text', value: m.n, 'aria-label': 'Name of this colour', oninput() { set(base + 'keys', keys(t).map(x => x.id === m.id ? { ...x, n: this.value } : x)); } }),
     keys(t).length > 1 && xbtn('Delete colour', () => { const was = keys(t); save(was.filter(x => x.id !== m.id)); if (brush === m.id) brush = keys(t)[0].id; legend(); toast('Colour deleted', () => { save(was); legend(); }); }))),
-    h('button', { class: 'ib lnk', onclick() { const id = uid(); save([...keys(t), { id, n: '', c: colours()[1] }]); brush = id; legend(); } }, '+ Add a colour'));
+    h('button', { class: 'ib lnk', onclick() { const id = uid(); save([...keys(t), t === 'mood' ? { id, n: '', c: colours()[1], e: '✨' } : { id, n: '', c: colours()[1] }]); brush = id; legend(); } }, '+ ' + T('Add a colour')));
   cells(); legend();
   return h('div', { class: 'g' }, box('w12', null, h('div', { class: 'in' }, grid)),
     box('w4', 'Color keys', h('p', { class: 'empty', style: 'padding-bottom:4px' }, 'Choose a colour, then tap days above.'), side),
-    box('w4', t === 'mood' ? 'My mood rating for the month' : 'Cycle length', M3.map((m, i) => h('div', { class: 'f', style: 'min-height:42px;padding:0 10px' }, h('span', { style: 'width:32px' }, m), t === 'mood' ? tight(rate(base + 'r' + i, '', 'face', 10, { hide: m + ' mood' })) : input(base + 'len' + i, 'Cycle length, ' + m, 'number', { placeholder: 'days' })))),
+    box('w4', t === 'mood' ? 'My mood rating for the month' : 'Cycle length', M3.map((m, i) => h('div', { class: 'f', style: 'min-height:42px;padding:0 10px' }, h('span', { style: 'width:40px' }, m), t === 'mood' ? tight(rate(base + 'r' + i, '', 'face', 10, { hide: m })) : input(base + 'len' + i, T('Cycle length') + ', ' + m, 'number', { placeholder: 'days' })))),
     text('w4 full', 'Notes', base + 'notes', 12));
 }
 const tight = e => { e.querySelectorAll('button').forEach(b => b.style.cssText = 'width:auto;flex:1;height:36px'); e.firstElementChild.style.width = '100%'; e.style.flex = 1; return e; };
@@ -372,55 +392,58 @@ const tight = e => { e.querySelectorAll('button').forEach(b => b.style.cssText =
 /* ---------- month trackers ---------- */
 function slideTracker(m, key, labels, sum) {
   const out = h('p', { class: 'quiet' }), days = [...Array(mdays(m - 1))].map((_, i) => D(YEAR, m - 1, i + 1));
-  const total = () => { const v = days.map(d => +get(dk(d) + key, 0)).filter(Boolean); out.textContent = v.length ? sum(v.reduce((a, b) => a + b, 0) / v.length, v.length) : 'Tap or drag along a line to fill it in.'; };
+  const total = () => { const v = days.map(d => +get(dk(d) + key, 0)).filter(Boolean); out.textContent = v.length ? sum(v.reduce((a, b) => a + b, 0) / v.length, v.length) : T('Tap or drag along a line to fill it in.'); };
   total();
   return [out, box('w12', null, h('div', { class: 'tr scale' }, h('span'), h('div', {}, labels.map(l => h('span', {}, l))), h('span')), days.map(d => {
     const k = dk(d) + key, v = +get(k, 0), b = h('b', {}, v ? sum(v) : '');
-    return h('div', { class: 'tr' + (isToday(d) ? ' today' : '') }, A('day-' + iso(d), {}, `${DAYS[d.getDay()].slice(0, 3)} ${d.getDate()}`), h('input', { type: 'range', class: 'seg', min: 0, max: 20, value: v, style: '--v:' + v, 'aria-label': short(d), oninput() { const n = +this.value; this.style.setProperty('--v', n); b.textContent = n ? sum(n) : ''; set(k, n); total(); } }), b);
+    return h('div', { class: 'tr' + (isToday(d) ? ' today' : '') }, A('day-' + iso(d), {}, `${D3[d.getDay()]} ${d.getDate()}`), h('input', { type: 'range', class: 'seg', min: 0, max: 20, value: v, style: '--v:' + v, 'aria-label': short(d), oninput() { const n = +this.value; this.style.setProperty('--v', n); b.textContent = n ? sum(n) : ''; set(k, n); total(); } }), b);
   }))];
 }
 function sleepTracker(m) {
   const mins = t => { const [a, b] = String(t || '').split(':').map(Number); return isFinite(a) && isFinite(b) ? a * 60 + b : null; };
   const dur = d => { const a = mins(get(dk(d) + 'bed')), b = mins(get(dk(d) + 'wake')); return a == null || b == null ? 0 : (b - a + 1440) % 1440; };
   const days = [...Array(mdays(m - 1))].map((_, i) => D(YEAR, m - 1, i + 1)), out = h('p', { class: 'quiet' });
-  const hm = n => `${Math.floor(n / 60)}h${n % 60 ? ' ' + Math.round(n % 60) : ''}`;
-  const total = () => { const v = days.map(dur).filter(Boolean); out.textContent = v.length ? `Average ${hm(Math.round(v.reduce((a, b) => a + b, 0) / v.length))} over ${v.length} ${v.length > 1 ? 'nights' : 'night'}` : 'Add when you went to bed and when you woke up.'; };
+  const hm = n => `${Math.floor(n / 60)}${T('h')}${n % 60 ? ' ' + Math.round(n % 60) : ''}`;
+  const total = () => { const v = days.map(dur).filter(Boolean); out.textContent = v.length ? TF('Average {v}, nights filled in: {n}', { v: hm(Math.round(v.reduce((a, b) => a + b, 0) / v.length)), n: v.length }) : T('Add when you went to bed and when you woke up.'); };
   total();
   return [out, box('w12', null, h('div', { class: 'tr sl scale' }, ...['Day', 'Bedtime', 'Woke up'].map(t => h('span', {}, t)), h('div', {}, h('span', {}, '12 PM'), h('span', {}, 'midnight'), h('span', {}, '12 PM')), h('span', {}, 'Slept'), h('span', {}, 'Quality')), days.map(d => {
     const b = h('b'), bar = h('div', { class: 'bar' }), dots = h('div', { class: 'dots' });
     const paint = () => { const n = dur(d), s = ((mins(get(dk(d) + 'bed')) ?? 0) + 720) % 1440; b.textContent = n ? hm(n) : ''; bar.replaceChildren(n ? h('i', { style: `left:${s / 14.4}%;width:${n / 14.4}%` }) : ''); };
-    const q = () => dots.replaceChildren(...[1, 2, 3, 4, 5].map(i => h('button', { class: i <= +get(dk(d) + 'q', 0) ? 'on' : null, 'aria-label': `${short(d)}, quality ${i} of 5`, onclick() { set(dk(d) + 'q', +get(dk(d) + 'q', 0) === i ? 0 : i); q(); } })));
-    const inp = (f, l) => { const e = input(dk(d) + f, `${short(d)}, ${l}`, 'time'); e.addEventListener('input', () => { paint(); total(); }); return e; };
+    const q = () => dots.replaceChildren(...[1, 2, 3, 4, 5].map(i => h('button', { class: i <= +get(dk(d) + 'q', 0) ? 'on' : null, 'aria-label': `${short(d)}, ${TF('{x}: {i} of {n}', { x: T('Quality'), i, n: 5 })}`, onclick() { set(dk(d) + 'q', +get(dk(d) + 'q', 0) === i ? 0 : i); q(); } })));
+    const inp = (f, l) => { const e = input(dk(d) + f, `${short(d)}, ${T(l)}`, 'time'); e.addEventListener('input', () => { paint(); total(); }); return e; };
     paint(); q();
-    return h('div', { class: 'tr sl' + (isToday(d) ? ' today' : '') }, A('day-' + iso(d), {}, `${DAYS[d.getDay()].slice(0, 3)} ${d.getDate()}`), inp('bed', 'bedtime'), inp('wake', 'woke up'), bar, b, dots);
+    return h('div', { class: 'tr sl' + (isToday(d) ? ' today' : '') }, A('day-' + iso(d), {}, `${D3[d.getDay()]} ${d.getDate()}`), inp('bed', 'Bedtime'), inp('wake', 'Woke up'), bar, b, dots);
   }))];
 }
 
 /* ---------- pages ---------- */
+const FULL = () => Object.fromEntries([...YR, ...LIFE, ...FIT, ...PROD]);
+const full1 = pg => { const id = Object.keys(PG).find(k => PG[k] === pg); return FULL()[id] || pg.t.join(' ').trim(); };
+const ttl = pg => lang === 'en' ? pg.t : [T(full1(pg)), '']; // the split title of the paper planner only reads well in English
 const head = (big, small, ...sub) => h('header', { class: 'head' }, h('h1', {}, big, small && ' ', small && h('small', {}, small)), sub.length ? h('div', { class: 'sub' }, sub) : '');
-const step = (prev, next, label) => [prev ? A(prev, { class: 'pill', 'data-dir': -1, 'aria-label': 'Previous ' + label, svg: ico('l') }) : '', next ? A(next, { class: 'pill', 'data-dir': 1, 'aria-label': 'Next ' + label, svg: ico('r') }) : ''];
+const step = (prev, next, label) => [prev ? A(prev, { class: 'pill', 'data-dir': -1, 'aria-label': 'Previous', svg: ico('l') }) : '', next ? A(next, { class: 'pill', 'data-dir': 1, 'aria-label': 'Next', svg: ico('r') }) : ''];
 const weekSpan = n => { const s = wkStart(n); return `${short(s)} – ${short(add(s, 6))}`; };
-const weekBar = (id, n) => [h('span', { class: 'quiet' }, `W${n}, ${weekSpan(n)}`), step(n > 1 && `${id}-${n - 1}`, n < WEEKS() && `${id}-${n + 1}`, 'week')];
+const weekBar = (id, n) => [h('span', { class: 'quiet' }, `${WN(n)}, ${weekSpan(n)}`), step(n > 1 && `${id}-${n - 1}`, n < WEEKS() && `${id}-${n + 1}`, 'week')];
 const monthPick = (id, m) => [step(m > 1 && `${id}-${m - 1}`, m < 12 && `${id}-${m + 1}`, 'month')];
 const important = (m, d) => arr(get('important-dates|m' + m)).filter(r => +r.n === d && r.t).map(r => String(r.t));
 const review = (b, first, extra) => h('div', { class: 'g' }, h('div', { class: 'col w6' }, text('', first, b + 'was', 7), h('div', { class: 'g' }, text('w6', 'What went well', b + 'well', 6), text('w6', 'What did not go well', b + 'not', 6)), extra), h('div', { class: 'col w6' }, text('', 'Best moments', b + 'best', 9, 'plain'), text('grow', 'Notes', b + 'notes', 10)));
 
 function mini(m) {
   const f = D(YEAR, m, 1), pad = (f.getDay() - sow() + 7) % 7;
-  return h('section', { class: 'mini b w3' }, h('h3', {}, A('month-' + (m + 1), {}, MON[m])), h('div', {}, order().map(d => h('span', {}, DAYS[d][0])), [...Array(pad)].map(() => h('i')), [...Array(mdays(m))].map((_, i) => { const d = D(YEAR, m, i + 1), has = important(m + 1, i + 1).length || get(dk(d) + 'plan'); return A('day-' + iso(d), { class: [[0, 6].includes(d.getDay()) && 'we', isToday(d) && 'today', has && 'has'].filter(Boolean).join(' ') || null, 'aria-label': `${i + 1} ${MON[m]}` }, i + 1); })));
+  return h('section', { class: 'mini b w3' }, h('h3', {}, A('month-' + (m + 1), {}, MON[m])), h('div', {}, order().map(d => h('span', {}, D1[d])), [...Array(pad)].map(() => h('i')), [...Array(mdays(m))].map((_, i) => { const d = D(YEAR, m, i + 1), has = important(m + 1, i + 1).length || get(dk(d) + 'plan'); return A('day-' + iso(d), { class: [[0, 6].includes(d.getDay()) && 'we', isToday(d) && 'today', has && 'has'].filter(Boolean).join(' ') || null, 'aria-label': `${i + 1} ${MON[m]}` }, i + 1); })));
 }
 function monthPage(m) {
   const f = D(YEAR, m - 1, 1), s = startOf(f), small = matchMedia('(max-width:640px)').matches, detail = h('div'), n = Math.ceil((((f.getDay() - sow() + 7) % 7) + mdays(m - 1)) / 7);
   let sel = isToday(today()) && today().getMonth() === m - 1 && today().getFullYear() === YEAR ? iso(today()) : iso(f);
   const cal = h('div', { class: 'cal' });
-  const show = () => { if (!small) return; const d = from(sel); cal.querySelectorAll('.cell').forEach(c => c.classList.toggle('sel', c.dataset.d === sel)); detail.replaceChildren(box('w12', A('day-' + sel, {}, `${DAYS[d.getDay()]}, ${short(d)}. Open the day`), important(d.getMonth() + 1, d.getDate()).map(t => h('p', { class: 'imp', style: 'margin:8px 12px 0' }, t)), h('textarea', { class: 'lined', style: '--r:3', 'aria-label': 'Plan', placeholder: 'Plan for the day', value: get(dk(d) + 'plan', ''), oninput() { set(dk(d) + 'plan', this.value); cal.querySelector(`[data-d="${sel}"] p`).textContent = this.value; } }))); };
-  cal.append(h('span', { class: 'wh' }), ...order().map(d => h('span', { class: 'dn' }, small ? DAYS[d][0] : DAYS[d].slice(0, 3))));
+  const show = () => { if (!small) return; const d = from(sel); cal.querySelectorAll('.cell').forEach(c => c.classList.toggle('sel', c.dataset.d === sel)); detail.replaceChildren(box('w12', A('day-' + sel, {}, TF('{d}. Open the day', { d: `${DAYS[d.getDay()]}, ${short(d)}` })), important(d.getMonth() + 1, d.getDate()).map(t => h('p', { class: 'imp', style: 'margin:8px 12px 0' }, U(t))), h('textarea', { class: 'lined', style: '--r:3', 'aria-label': 'Plan', placeholder: 'Plan for the day', value: get(dk(d) + 'plan', ''), oninput() { set(dk(d) + 'plan', this.value); cal.querySelector(`[data-d="${sel}"] p`).textContent = this.value; } }))); };
+  cal.append(h('span', { class: 'wh' }), ...order().map(d => h('span', { class: 'dn' }, small ? D1[d] : D3[d])));
   for (let w = 0; w < n; w++) {
-    const wk = wkOf(add(s, w * 7)); cal.append(A('week-' + wk, { class: 'wn' }, 'W' + wk));
+    const wk = wkOf(add(s, w * 7)); cal.append(A('week-' + wk, { class: 'wn' }, WN(wk)));
     for (let i = 0; i < 7; i++) {
-      const d = add(s, w * 7 + i), out = d.getMonth() !== m - 1, mc = keyCol('mood', d), imp = d.getFullYear() === YEAR ? important(d.getMonth() + 1, d.getDate()) : [], cls = 'cell' + (out ? ' out' : '') + (isToday(d) ? ' today' : ''), dot = mc && h('i', { class: 'md', style: 'background:' + mc });
-      cal.append(small ? h('button', { class: cls, 'data-d': iso(d), 'aria-label': short(d), onclick() { sel = iso(d); show(); } }, h('span', { class: 'top' }, d.getDate(), dot), imp.length ? h('p', { style: 'color:var(--accent)' }, imp[0]) : '', h('p', {}, get(dk(d) + 'plan', '')))
-        : h('div', { class: cls }, A('day-' + iso(d), { class: 'top', 'aria-label': 'Open ' + short(d) }, d.getDate(), dot), imp.map(t => h('div', { class: 'imp' }, t)), h('textarea', { 'aria-label': 'Plan for ' + short(d), value: get(dk(d) + 'plan', ''), oninput() { set(dk(d) + 'plan', this.value); } })));
+      const d = add(s, w * 7 + i), out = d.getMonth() !== m - 1, mc = keyOf('mood', d), imp = d.getFullYear() === YEAR ? important(d.getMonth() + 1, d.getDate()) : [], cls = 'cell' + (out ? ' out' : '') + (isToday(d) ? ' today' : ''), dot = mc && (mc.e ? h('i', { class: 'md em', title: mc.n }, U(mc.e)) : h('i', { class: 'md', style: 'background:' + mc.c }));
+      cal.append(small ? h('button', { class: cls, 'data-d': iso(d), 'aria-label': short(d), onclick() { sel = iso(d); show(); } }, h('span', { class: 'top' }, d.getDate(), dot), imp.length ? h('p', { style: 'color:var(--accent)' }, U(imp[0])) : '', h('p', {}, U(get(dk(d) + 'plan', ''))))
+        : h('div', { class: cls }, A('day-' + iso(d), { class: 'top', 'aria-label': TF('Open {x}', { x: short(d) }) }, d.getDate(), dot), imp.map(t => h('div', { class: 'imp' }, U(t))), h('textarea', { 'aria-label': TF('Plan for {x}', { x: short(d) }), value: get(dk(d) + 'plan', ''), oninput() { set(dk(d) + 'plan', this.value); } })));
     }
   }
   show();
@@ -430,24 +453,24 @@ function monthPage(m) {
 function weekPage(n) {
   const s = wkStart(n), mid = add(s, 3), mo = mid.getFullYear() < YEAR ? 0 : mid.getFullYear() > YEAR ? 11 : mid.getMonth(), nums = [];
   for (let w = wkOf(D(YEAR, mo, 1)); w <= wkOf(D(YEAR, mo, mdays(mo))); w++) nums.push(w);
-  return [head(M3[mo] + ' ' + n, 'week', nums.map(w => pill('week-' + w, 'W' + w, w === n)), pill('week-review-' + n, 'Weekly review'), step(n > 1 && 'week-' + (n - 1), n < WEEKS() && 'week-' + (n + 1), 'week')),
+  return [head(...(lang === 'en' ? [M3[mo] + ' ' + n, 'week'] : [T('Week') + ' ' + n, MON[mo]]), nums.map(w => pill('week-' + w, WN(w), w === n)), pill('week-review-' + n, 'Weekly review'), step(n > 1 && 'week-' + (n - 1), n < WEEKS() && 'week-' + (n + 1), 'week')),
     h('div', { class: 'g' }, [...Array(7)].map((_, i) => {
-      const d = add(s, i), el = box('w3', null, h('h2', { class: isToday(d) ? 'today' : null }, A('day-' + iso(d), {}, `${d.getDate()} ${DAYS[d.getDay()].slice(0, 3)}`)), d.getFullYear() === YEAR && important(d.getMonth() + 1, d.getDate()).map(t => h('p', { class: 'imp', style: 'margin:8px 10px 0' }, t)), h('div', { class: 'li' }, line(dk(d) + 'plan', 'Plan for ' + short(d), 'Plan')), list(dk(d) + 'todo', { min: 5 })); return el;
+      const d = add(s, i), el = box('w3', null, h('h2', { class: isToday(d) ? 'today' : null }, A('day-' + iso(d), {}, `${d.getDate()} ${D3[d.getDay()]}`)), d.getFullYear() === YEAR && important(d.getMonth() + 1, d.getDate()).map(t => h('p', { class: 'imp', style: 'margin:8px 10px 0' }, U(t))), h('div', { class: 'li' }, line(dk(d) + 'plan', TF('Plan for {x}', { x: short(d) }), 'Plan')), list(dk(d) + 'todo', { min: 5 })); return el;
     }), text('w3', 'Mood of the week', `week-${n}|mood`, 6, 'plain'), box('w12', 'Habits', weekGrid('home|habits', n, 'Habit', [], { min: 5, ph: 'For example, read 10 pages' })))];
 }
 const hour = i => get('set|h12', H12) ? `${(i + 11) % 12 + 1} ${i < 12 ? 'AM' : 'PM'}` : `${i}:00`;
 const H12 = /h1[12]/.test(new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hourCycle || '');
 function dayPage(s) {
   const d = from(s), b = dk(d), wk = Math.min(WEEKS(), Math.max(1, wkOf(d))), nx = add(d, 1), hb = arr(get('home|habits')).filter(r => r.name);
-  const sched = [...Array(18)].map((_, i) => i + 6).map(i => h('label', { class: 'f', style: 'min-height:40px' }, h('span', { style: 'width:52px' }, hour(i)), line(b + 's' + i, 'Schedule at ' + hour(i))));
+  const sched = [...Array(18)].map((_, i) => i + 6).map(i => h('label', { class: 'f', style: 'min-height:40px' }, h('span', { style: 'width:52px' }, hour(i)), line(b + 's' + i, T('Schedule') + ' ' + hour(i))));
   const main = list(b + 'todo', { min: 8 }), tom = list(b + 'tomorrow', { min: 3, label: 'For tomorrow' });
-  const send = h('button', { class: 'lnk', style: 'padding:0 16px', onclick() { const it = arr(get(b + 'tomorrow')).filter(r => !r.d); if (!it.length) return toast('Nothing to move yet.'); const k = dk(nx) + 'todo', a = arr(get(b + 'tomorrow')), z = arr(get(k)); set(k, [...z, ...it]); set(b + 'tomorrow', a.filter(r => r.d)); tom.refill(); toast(`Moved to ${short(nx)}`, () => { set(k, z); set(b + 'tomorrow', a); tom.refill(); }); } }, `Move to ${short(nx)}`);
-  return [head(`${String(d.getDate()).padStart(2, 0)} ${M3[d.getMonth()]}`, DAYS[d.getDay()], pill('week-' + wk, 'W' + wk), pill('month-' + (d.getFullYear() < YEAR ? 1 : d.getFullYear() > YEAR ? 12 : d.getMonth() + 1), 'Monthly planner'), h('a', { class: 'pill', target: '_blank', rel: 'noopener', href: `https://calendar.google.com/calendar/u/0/r/day/${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}` }, 'Google Calendar'), step(d > FIRST && 'day-' + iso(add(d, -1)), d < LAST && 'day-' + iso(nx), 'day')),
-    d.getFullYear() === YEAR && important(d.getMonth() + 1, d.getDate()).map(t => h('p', { class: 'note' }, t)),
+  const send = h('button', { class: 'lnk', style: 'padding:0 16px', onclick() { const it = arr(get(b + 'tomorrow')).filter(r => !r.d); if (!it.length) return toast('Nothing to move yet.'); const k = dk(nx) + 'todo', a = arr(get(b + 'tomorrow')), z = arr(get(k)); set(k, [...z, ...it]); set(b + 'tomorrow', a.filter(r => r.d)); tom.refill(); toast(TF('Moved to {x}', { x: short(nx) }), () => { set(k, z); set(b + 'tomorrow', a); tom.refill(); }); } }, TF('Move to {x}', { x: short(nx) }));
+  return [head(`${String(d.getDate()).padStart(2, 0)} ${M3[d.getMonth()]}`, DAYS[d.getDay()], pill('week-' + wk, WN(wk)), pill('month-' + (d.getFullYear() < YEAR ? 1 : d.getFullYear() > YEAR ? 12 : d.getMonth() + 1), 'Monthly planner'), h('a', { class: 'pill', target: '_blank', rel: 'noopener', href: `https://calendar.google.com/calendar/u/0/r/day/${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}` }, 'Google Calendar'), step(d > FIRST && 'day-' + iso(add(d, -1)), d < LAST && 'day-' + iso(nx), 'day')),
+    d.getFullYear() === YEAR && important(d.getMonth() + 1, d.getDate()).map(t => h('p', { class: 'note' }, U(t))),
     h('div', { class: 'g' }, h('div', { class: 'col w4' }, box('', 'Mood of the day', h('div', { class: 'in' }, moodPick(d)), area(b + 'moodnote', 'About your mood', '', 2)), box('grow', 'To do', h('div', { class: 'li' }, line(b + 'plan', 'Main plan', 'Main plan')), main), box('', 'For tomorrow', tom, send)),
       box('w4', 'Schedule', sched),
       h('div', { class: 'col w4 full' }, box('', 'Meals and hydration', [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner'], ['s', 'Snacks']].map(f => field(b + 'm', f)), h('div', { class: 'in' }, glasses(d))),
-        hb.length ? box('', 'Habits', hb.map(r => h('label', { class: 'li' }, tick(r.id, d, r.name), h('span', { style: 'padding:5px 0' }, r.name)))) : '',
+        hb.length ? box('', 'Habits', hb.map(r => h('label', { class: 'li' }, tick(r.id, d, r.name), h('span', { style: 'padding:5px 0' }, U(r.name))))) : '',
         h('div', { class: 'g' }, text('w6 half', 'What went well today', b + 'well', 4), text('w6 half', 'What can I improve', b + 'better', 4)), text('grow', 'Today’s notes', b + 'notes', 9)))];
 }
 
@@ -470,21 +493,21 @@ const PG = {
   'period-tracker': { t: ['Period', 'tracker'], p: () => yearTracker('period') },
   'symptom-tracker': { t: ['Symptom', 'tracker'], p: b => tb(b, [['d', 'Date', 'date'], ['s', 'Symptom', 'text', 'big']], { min: 14, tight: 170 }) },
 
-  'steps-tracker': { t: ['Step', 'tracker'], sc: 'month', p: (b, m) => slideTracker(m, 'steps', ['1k', '5k', '10k', '15k', '20k'], (v, n) => n ? `Average ${v.toFixed(1)}k steps over ${n} ${n > 1 ? 'days' : 'day'}` : v + 'k') },
+  'steps-tracker': { t: ['Step', 'tracker'], sc: 'month', p: (b, m) => slideTracker(m, 'steps', ['1k', '5k', '10k', '15k', '20k'], (v, n) => n ? TF('Average {v}k steps, days filled in: {n}', { v: v.toFixed(1), n }) : v + 'k') },
   'fitness-goals': { t: ['Fitness', 'goals'], e: 'goal', k: 'nm', s: 'du', p: b => h('div', { class: 'g' }, fields('w12', b, [['nm', 'Name'], ['s', 'Start date', 'date'], ['f', 'End date', 'date'], ['du', 'Duration'], ['w1', 'Start weight', 'number'], ['w2', 'Goal weight', 'number'], ['w3', 'Final weight', 'number'], ['b1', 'Start BMI', 'number'], ['b2', 'Goal BMI', 'number'], ['b3', 'Final BMI', 'number']]), todo('w3', 'My fitness goals 1', b + 'g1', { min: 7 }), todo('w3', 'My fitness goals 2', b + 'g2', { min: 7 }), box('w3 half', 'Before picture', photo(b + 'p1', 'Before')), box('w3 half', 'After picture', photo(b + 'p2', 'After')),
     box('w12', 'Measurements', table(b + 'm', [['d', 'Date', 'date'], ['w', 'Weight', 'number'], ['b', 'Bust', 'number'], ['t', 'Waist', 'number'], ['h', 'Hips', 'number'], ['i', 'BMI', 'number']])), text('w12', 'Notes', b + 'notes', 6)) },
   'transformation-photos': { t: ['Transformation', 'photos'], p: b => gallery(b + 'items', [['d', 'Date', 'date'], ['w', 'Weight', 'number']], { add: 'Add a photo', cw: 230 }) },
   'running-tracker': { t: ['Running', 'tracker'], p: b => tb(b, [['d', 'Date', 'date'], ['k', 'Distance', 'number'], ['t', 'Time'], ['r', 'Rest time'], ['h', 'Heart rate', 'number'], ['p', 'Pace']], { min: 12 }) },
   'workout-log': { t: ['Workout', 'log'], p: b => tb(b, [['d', 'Date', 'date'], ['a', 'Activity', 'text', 'big'], ['c', 'Calories', 'number'], ['t', 'Time'], ['s', 'Sets', 'number'], ['r', 'Reps', 'number'], ['w', 'Weight', 'number'], ['k', 'Distance', 'number']], { min: 12, tight: 100 }) },
   'daily-fitness': { t: ['Daily', 'fitness'], e: 'workout', k: 'd', s: 'focus', p: b => h('div', { class: 'g' }, fields('w12', b, [['d', 'Date', 'date'], ['focus', 'Workout'], ['st', 'Steps', 'number'], ['di', 'Distance', 'number'], ['ca', 'Calories', 'number']]), todo('w6', 'Today’s goals', b + 'g', { min: 5 }), todo('w6', 'Exercise focus', b + 'f', { min: 5 }),
-    box('w12', 'Exercises: weight and reps', table(b + 'x', [['n', 'Exercise', 'text', 'big'], ...[1, 2, 3, 4].flatMap(i => [['w' + i, `Set ${i} wt.`, 'number'], ['r' + i, `Set ${i} reps`, 'number']])], { tight: 84 })), box('w6', 'Meals and hydration', [['mb', 'Breakfast'], ['ml', 'Lunch'], ['md', 'Dinner'], ['ms', 'Snacks']].map(f => field(b, f)), h('div', { class: 'in' }, rateWater(b + 'wt', 14))), box('w6', 'Progress and intensity', h('div', { class: 'in' }, rate(b + 'int', 'Intensity', 'dot', 5)), area(b + 'pr', 'Progress', '', 5))) },
-  'water-tracker': { t: ['Water', 'tracker'], sc: 'month', p: (b, m) => slideTracker(m, 'water', ['1', '5', '10', '15', '20'], (v, n) => n ? `Average ${v.toFixed(1)} glasses over ${n} ${n > 1 ? 'days' : 'day'}` : v) },
+    box('w12', 'Exercises: weight and reps', table(b + 'x', [['n', 'Exercise', 'text', 'big'], ...[1, 2, 3, 4].flatMap(i => [['w' + i, TF('Set {i} wt.', { i }), 'number'], ['r' + i, TF('Set {i} reps', { i }), 'number']])], { tight: 84 })), box('w6', 'Meals and hydration', [['mb', 'Breakfast'], ['ml', 'Lunch'], ['md', 'Dinner'], ['ms', 'Snacks']].map(f => field(b, f)), h('div', { class: 'in' }, rateWater(b + 'wt', 14))), box('w6', 'Progress and intensity', h('div', { class: 'in' }, rate(b + 'int', 'Intensity', 'dot', 5)), area(b + 'pr', 'Progress', '', 5))) },
+  'water-tracker': { t: ['Water', 'tracker'], sc: 'month', p: (b, m) => slideTracker(m, 'water', ['1', '5', '10', '15', '20'], (v, n) => n ? TF('Average {v} glasses, days filled in: {n}', { v: v.toFixed(1), n }) : v) },
   'vitamins': { t: ['Vitamins', 'and supplements'], sc: 'week', shared: 1, p: (b, w) => h('div', { class: 'g' }, box('w12', 'Vitamins', weekGrid(b + 'v', w, 'Vitamins', [['ds', 'Dosage'], ['tm', 'Time']], { min: 6 })), box('w12', 'Supplements', weekGrid(b + 's', w, 'Supplements', [['ds', 'Dosage'], ['tm', 'Time']], { min: 6 }))) },
   'fitness-review': { t: ['Fitness', 'review'], sc: 'month', p: b => h('div', { class: 'g' }, ['Achievements', 'Challenges', 'How can I improve it', 'Goals in progress', 'Highlights', 'How do I feel now', 'What went well', 'What did not go well'].map((t, i) => text('w3', t, b + 'q' + i, 7)), text('w12', 'Notes', b + 'notes', 7)) },
   'recipe-card': { t: ['Recipe', 'card'], e: 'recipe', k: 't', s: 'ty', p: b => h('div', { class: 'g' }, h('div', { class: 'col w4' }, h('div', { class: 'b' }, photo(b + 'ph', 'Photo', '4/3'))), h('div', { class: 'col w8' }, fields('grow', b, [['t', 'Recipe'], ['ty', 'Recipe type'], ['sv', 'Serves', 'number'], ['ct', 'Cooking time'], ['ca', 'Calories', 'number'], ['df', 'Difficulty'], ['r', 'Rating', 'star']])), todo('w5 full', 'Ingredients', b + 'ing', { min: 10 }), text('w7', 'Instruction', b + 'how', 12)) },
 
   'priority-matrix': { t: ['Priority', 'matrix'], sc: 'week', p: b => h('div', { class: 'g' }, ['Important and urgent', 'Important, not urgent', 'Not important, but urgent', 'Not important, not urgent'].map((t, i) => todo('w6', t, b + 'q' + i, { min: 7 }))) },
-  'long-term-goals': { t: ['Long term', 'goals'], p: b => h('div', { class: 'g' }, ['6 months', '1 year', '2 years', '5 years', '7 years', '10 years'].map((t, i) => box('w6', t, h('div', { class: 'g', style: 'gap:0;flex:1' }, h('div', { class: 'w6', style: 'border-right:1px solid var(--hair)' }, h('p', { class: 'empty', style: 'padding-bottom:0' }, 'Goal'), area(b + 'g' + i, t + ', goal', '', 5)), h('div', { class: 'w6' }, h('p', { class: 'empty', style: 'padding-bottom:0' }, 'Action'), area(b + 'a' + i, t + ', action', '', 5)))))) },
+  'long-term-goals': { t: ['Long term', 'goals'], p: b => h('div', { class: 'g' }, ['6 months', '1 year', '2 years', '5 years', '7 years', '10 years'].map((t, i) => box('w6', t, h('div', { class: 'g', style: 'gap:0;flex:1' }, h('div', { class: 'w6', style: 'border-right:1px solid var(--hair)' }, h('p', { class: 'empty', style: 'padding-bottom:0' }, 'Goal'), area(b + 'g' + i, T(t) + ', ' + T('Goal'), '', 5)), h('div', { class: 'w6' }, h('p', { class: 'empty', style: 'padding-bottom:0' }, 'Action'), area(b + 'a' + i, T(t) + ', ' + T('Action'), '', 5)))))) },
   'routine-planner': { t: ['Routine', 'planner'], sc: 'week', shared: 1, p: (b, w) => h('div', { class: 'g' }, ['Morning routine', 'Afternoon routine', 'Evening routine', 'Other routine'].map((t, i) => box('w6 wide', t, weekGrid(b + 'r' + i, w, 'Step', [], { min: 6 }))), text('w12', 'Instruction', b + 'how', 7)) },
   'meeting-notes': { t: ['Meeting', 'notes'], e: 'meeting', k: 's', s: 'd', p: b => h('div', { class: 'g' }, fields('w12', b, [['s', 'Subject'], ['d', 'Date', 'date'], ['t', 'Time', 'time'], ['c', 'Company'], ['p', 'Place']]), text('w8', 'Notes', b + 'notes', 11), text('w4 full', 'Agenda', b + 'ag', 11), box('w12', 'Tasks', table(b + 'k', [['t', 'Task', 'text', 'big'], ['w', 'In charge'], ['d', 'Due on', 'date']], { check: 1 }))) },
   'appointments': { t: ['Appointment', 'tracker'], p: b => tb(b, [['d', 'Day', 'date'], ['h', 'Time', 'time'], ['a', 'Appointment', 'text', 'big'], ['c', 'Price', 'number'], ['p', 'Place', 'text', 'big']], { min: 12 }) },
@@ -500,12 +523,12 @@ const PG = {
   'vision-board': { t: ['Yearly', 'vision board'], p: b => gallery(b + 'items', [['t', 'Write something']], { board: 1 }) },
   'important-dates': { t: ['Important', 'dates'], p: b => [h('p', { class: 'quiet', style: 'margin-bottom:14px' }, 'Add the day and what it is. It will show in the month, week and day.'), h('div', { class: 'g' }, MON.map((m, i) => todo('w3', m, b + 'm' + (i + 1), { min: 5, plain: 1, num: mdays(i) })))] },
   'letter': { t: ['Letter', 'to myself'], p: b => h('div', { class: 'g' }, text('w12', null, b + 'text', 20, 'wide')) },
-  ...Object.fromEntries([1, 2, 3, 4].map(n => ['section' + 'abcd'[n - 1], { t: ['Custom section ' + n, ''], sec: n, p: b => h('div', { class: 'g' }, h('div', { class: 'col w5 full' }, box('', 'Name', h('div', { class: 'f' }, line(b + 'name', 'Name', 'Give this section a name'))), text('', 'Description', b + 'de', 6), text('grow', 'Notes', b + 'notes', 10)), inkBox('w7', 'Free page', b + 'ink')) }]))
+  ...Object.fromEntries([1, 2, 3, 4].map(n => ['section' + 'abcd'[n - 1], { t: ['Custom section', ''], sec: n, p: b => h('div', { class: 'g' }, h('div', { class: 'col w5 full' }, box('', 'Name', h('div', { class: 'f' }, line(b + 'name', 'Name', 'Give this section a name'))), text('', 'Description', b + 'de', 6), text('grow', 'Notes', b + 'notes', 10)), inkBox('w7', 'Free page', b + 'ink')) }]))
 };
 const tb = (b, cols, o) => h('div', { class: 'g' }, box('w12', null, table(b + 'rows', cols, o)));
-function rateWater(k, n) { const bs = [...Array(n)].map((_, i) => h('button', { 'aria-label': i + 1 + ' glasses', svg: GL, onclick() { set(k, +get(k, 0) === i + 1 ? i : i + 1); p(); } })), p = () => bs.forEach((b, i) => b.classList.toggle('on', i < +get(k, 0))); p(); return h('div', { class: 'glass' }, bs); }
+function rateWater(k, n) { const bs = [...Array(n)].map((_, i) => h('button', { 'aria-label': TF('Glasses of water: {n}', { n: i + 1 }), svg: GL, onclick() { set(k, +get(k, 0) === i + 1 ? i : i + 1); p(); } })), p = () => bs.forEach((b, i) => b.classList.toggle('on', i < +get(k, 0))); p(); return h('div', { class: 'glass' }, bs); }
 function money(b) {
-  const sum = h('b'), k = b + 'cost', calc = () => { const n = arr(get(k)).reduce((a, r) => a + (parseFloat(r.c) || 0), 0); sum.textContent = n ? 'Total ' + n.toLocaleString('en-US', { maximumFractionDigits: 2 }) : ''; };
+  const sum = h('b'), k = b + 'cost', calc = () => { const n = arr(get(k)).reduce((a, r) => a + (parseFloat(r.c) || 0), 0); sum.textContent = n ? T('Total') + ' ' + n.toLocaleString(LOC, { maximumFractionDigits: 2 }) : ''; };
   calc(); return box('w6', 'Spending', table(k, [['d', 'Date', 'date'], ['t', 'Item'], ['c', 'Amount', 'number']], { change: calc }), h('p', { class: 'empty' }, sum));
 }
 /* a library keeps [{id, rev}]: the book itself lives in its review, so both places always show the same.
@@ -529,11 +552,11 @@ function library(k) {
   function paint() {
     el.replaceChildren(...items().map(({ id }) => {
       const i = cur(id), pic = h('div', { class: 'ph', style: 'aspect-ratio:3/4' }), go = h('button', { class: 'cover', onclick: () => open(id) });
-      const show = async () => { const i = cur(id), p = val(i, 'ph'), t = val(i, 't'), u = p && await photoUrl(p); go.setAttribute('aria-label', `Open the review${t ? ': ' + t : ''}`); go.replaceChildren(u ? h('img', { src: u, alt: '' }) : h('span', { class: 'ttl' }, String(t) || 'New book'), h('span', { class: 'go' }, 'Open review')); };
+      const show = async () => { const i = cur(id), p = val(i, 'ph'), t = val(i, 't'), u = p && await photoUrl(p); go.setAttribute('aria-label', T('Open review') + (t ? ': ' + t : '')); go.replaceChildren(u ? h('img', { src: u, alt: '' }) : h('span', { class: 'ttl' }, U(t || T('New book'))), h('span', { class: 'go' }, 'Open review')); };
       pic.append(go, h('label', { class: 'cam', title: 'Choose a cover', svg: ico('cam') }, h('input', { type: 'file', accept: 'image/*', 'aria-label': 'Choose a cover', async onchange() { const p = this.files[0] && await addPhoto(this.files[0]); if (p) { put(id, 'ph', p); show(); } } })), xbtn('Delete book', () => del(id))); show();
       const f = (c, l) => h('label', { class: 'f' }, h('span', {}, l), h('textarea', { rows: 1, 'aria-label': l, value: String(val(i, c)), oninput() { put(id, c, this.value); if (c === 't') show(); } }));
       return h('div', { class: 'card book' }, pic, f('t', 'Title'), f('a', 'Author'), h('div', { class: 'f' }, stars(+val(i, 'r') || 0, v => put(id, 'r', v))));
-    }), h('button', { class: 'card new', onclick() { set(k, [...items(), { id: uid() }]); paint(); el.querySelectorAll('.book').item(items().length - 1).querySelector('textarea').focus(); } }, '+ Add a book'));
+    }), h('button', { class: 'card new', onclick() { set(k, [...items(), { id: uid() }]); paint(); el.querySelectorAll('.book').item(items().length - 1).querySelector('textarea').focus(); } }, '+ ' + T('Add a book')));
   }
   paint(); return el;
 }
@@ -551,12 +574,12 @@ const TP = {
   'Left lined': b => h('div', { class: 'g' }, text('w6', null, b + 'x', 22), text('w6', null, b + 'y', 22, 'plain')), 'Right lined': b => h('div', { class: 'g' }, text('w6', null, b + 'y', 22, 'plain'), text('w6', null, b + 'x', 22)),
   'Blank': b => inkBox('', null, b + 'ink', 'blank'), '2 box grid': b => lab(2, i => tbox('w12', b, i, area(b + 'x' + i, 'Text', 'plain', 9))), '4 box grid': b => lab(4, i => tbox('w6', b, i, area(b + 'x' + i, 'Text', 'plain', 9))), '8 box grid': b => lab(8, i => tbox('w3', b, i, area(b + 'x' + i, 'Text', 'plain', 8))),
   'Margin lined': b => h('div', { class: 'g' }, text('w3', null, b + 'y', 22), text('w9', null, b + 'x', 22)), 'Graphed': b => inkBox('', null, b + 'ink', 'graph'), 'Grid': b => inkBox('', null, b + 'ink', 'grid'),
-  'Monthly': b => h('div', { class: 'g' }, h('div', { class: 'w12 scroll' }, h('div', { style: 'display:grid;grid-template-columns:repeat(7,minmax(84px,1fr));gap:6px' }, [...Array(42)].map((_, i) => h('div', { class: 'cell' }, h('textarea', { style: 'padding-top:8px', 'aria-label': 'Box ' + (i + 1), value: get(b + 'c' + i, ''), oninput() { set(b + 'c' + i, this.value); } }))))), text('w6', 'Notes', b + 'n', 9), todo('w6', 'List', b + 'l', { min: 9 })),
+  'Monthly': b => h('div', { class: 'g' }, h('div', { class: 'w12 scroll' }, h('div', { style: 'display:grid;grid-template-columns:repeat(7,minmax(84px,1fr));gap:6px' }, [...Array(42)].map((_, i) => h('div', { class: 'cell' }, h('textarea', { style: 'padding-top:8px', 'aria-label': T('Text') + ' ' + (i + 1), value: get(b + 'c' + i, ''), oninput() { set(b + 'c' + i, this.value); } }))))), text('w6', 'Notes', b + 'n', 9), todo('w6', 'List', b + 'l', { min: 9 })),
   '2 list': b => lab(2, i => tbox('w6', b, i, list(b + 'l' + i, { min: 14 }))), '4 list': b => lab(4, i => tbox('w3', b, i, list(b + 'l' + i, { min: 14 }))), '6 list': b => lab(6, i => tbox('w4', b, i, list(b + 'l' + i, { min: 8 }))),
   '2 column': b => lab(2, i => tbox('w6', b, i, area(b + 'x' + i, 'Text', '', 20))), '3 column': b => lab(3, i => tbox('w4', b, i, area(b + 'x' + i, 'Text', '', 20))), '4 column': b => lab(4, i => tbox('w3', b, i, area(b + 'x' + i, 'Text', '', 20))),
   'Daily lined': b => box('', null, field(b, ['d', 'Date', 'date']), area(b + 'x', 'Text', '', 21)), 'Checklist': b => box('', null, list(b + 'l', { min: 20 }))
 };
-const cl = n => [...Array(n)].map((_, i) => ['c' + i, 'Column ' + (i + 1)]);
+const cl = n => [...Array(n)].map((_, i) => ['c' + i, T('Heading') + ' ' + (i + 1)]);
 function thumb(t) {
   const L = (x1, x2, a = 14, z = 54, s = 5) => { let p = ''; for (let y = a; y <= z; y += s) p += `M${x1} ${y}H${x2}`; return p; }, V = xs => xs.map(x => `M${x} 6V58`).join(''), n = parseInt(t) || 1; let p = '';
   if (/table/.test(t)) p = L(6, 58) + V([...Array(n - 1)].map((_, i) => 6 + 52 * (i + 1) / n)); else if (/column/.test(t)) p = L(6, 58, 18) + V([...Array(n - 1)].map((_, i) => 6 + 52 * (i + 1) / n));
@@ -567,11 +590,11 @@ function thumb(t) {
 }
 
 /* entries */
-const entryName = (id, e) => String(get(`${id}-${e}|${PG[id]?.k || 't'}`, '')) || (id === 'notes' ? String(get(`notes-${e}|type`, 'Page')) : 'Untitled');
+const entryName = (id, e) => String(get(`${id}-${e}|${PG[id]?.k || 't'}`, '')) || T(id === 'notes' ? String(get(`notes-${e}|type`, 'Page')) : 'Untitled');
 function entryCard(id, e) {
   const pic = h('div', { class: 'ph', style: 'aspect-ratio:3/4' }), b = `${id}-${e}|`, ph = get(b + 'ph'), r = +get(b + 'r', 0), pg = PG[id], s = id === 'notes' ? get(b + 'type') : pg.s && get(b + pg.s);
   if (ph) photoUrl(ph).then(u => u && pic.append(h('img', { src: u, alt: '' })));
-  return A(`${id}-${e}`, { class: 'card' }, ph && pic, h('div', { class: 't' }, entryName(id, e), s && s !== entryName(id, e) && h('p', {}, String(s)), r ? h('p', { 'aria-label': r + ' of 5 stars', style: 'color:var(--accent)' }, '★'.repeat(Math.min(5, r))) : ''));
+  return A(`${id}-${e}`, { class: 'card' }, ph && pic, h('div', { class: 't' }, U(entryName(id, e)), s && s !== entryName(id, e) && h('p', {}, id === 'notes' ? String(s) : U(s)), r ? h('p', { 'aria-label': TF('{x}: {i} of {n}', { x: T('Rating'), i: r, n: 5 }), style: 'color:var(--accent)' }, '★'.repeat(Math.min(5, r))) : ''));
 }
 function make(id, seed) { const e = uid(), k = id + '|list'; set(k, [e, ...arr(get(k))]); for (const f in seed || {}) set(`${id}-${e}|${f}`, seed[f]); location.hash = `${id}-${e}`; }
 function drop(id, e) {
@@ -586,13 +609,13 @@ const FIT = [['steps-tracker', 'Steps tracker'], ['fitness-goals', 'Fitness goal
 const PROD = [['priority-matrix', 'Priority matrix'], ['long-term-goals', 'Long term goals'], ['routine-planner', 'Routine planner'], ['meeting-notes', 'Meeting notes'], ['appointments', 'Appointment tracker'], ['wish-list', 'Wish list'], ['study-session', 'Study session'], ['ideas', 'Ideas'], ['project-plan', 'Project plan'], ['goal-plan', 'Goal plan']];
 const YR = [['yearly-overview', 'Yearly overview'], ['yearly-review', 'Yearly review'], ['yearly-goals', 'Yearly goals'], ['vision-board', 'Yearly vision board'], ['important-dates', 'Important dates'], ['letter', 'Letter to myself']];
 const HUB = { lifestyle: ['Lifestyle', LIFE, 'life'], fitness: ['Fitness', FIT, 'fit'], productivity: ['Productivity', PROD, 'prod'] };
-const SECT = ['sectiona', 'sectionb', 'sectionc', 'sectiond'], secName = (id, i) => String(get(id + '|name', '')).trim() || 'Custom section ' + (i + 1);
+const SECT = ['sectiona', 'sectionb', 'sectionc', 'sectiond'], secName = (id, i) => String(get(id + '|name', '')).trim() || TF('Custom section {n}', { n: i + 1 });
 
 /* home */
 function homePage() {
   const d = today(), real = new Date(), b = dk(d), hr = real.getHours(), name = String(get('set|name', '')).trim(), t = tabCols();
   const left = Math.round((D(YEAR, 0, 1) - D(real.getFullYear(), real.getMonth(), real.getDate())) / 864e5), doy = Math.round((D(real.getFullYear(), real.getMonth(), real.getDate()) - D(YEAR, 0, 0)) / 864e5);
-  const count = left > 0 ? `${left} ${left > 1 ? 'days' : 'day'} until ${YEAR}` : doy <= 365 ? `Day ${doy} of 365, week ${wkOf(d)}` : `${YEAR} is complete`;
+  const count = left > 0 ? TF(left > 1 ? '{n} days until {y}' : '{n} day until {y}', { n: left, y: YEAR }) : doy <= 365 ? TF('Day {n} of 365, week {w}', { n: doy, w: wkOf(d) }) : TF('{y} is complete', { y: YEAR });
   const up = [], end = add(d, 60);
   for (let i = 0; i <= 60; i++) { const x = add(d, i); if (x.getFullYear() === YEAR) important(x.getMonth() + 1, x.getDate()).forEach(s => up.push([x, s, 'day-' + iso(x)])); const p = get(dk(x) + 'plan'); if (p && i < 8) up.push([x, String(p).split('\n')[0], 'day-' + iso(x)]); }
   arr(get('appointments|rows')).forEach(r => { if (/^\d{4}-\d\d-\d\d$/.test(r.d) && r.a) { const x = from(r.d); if (x >= d && x <= end) up.push([x, (r.h ? r.h + ' ' : '') + r.a, 'appointments']); } });
@@ -608,40 +631,40 @@ function homePage() {
   const hb = arr(get('home|habits')).filter(r => r.name), g = arr(get('yearly-goals|g0')).concat(...[1, 2, 3, 4, 5].map(i => arr(get('yearly-goals|g' + i)))).filter(r => r.t);
   const td = list(b + 'todo', { min: 6, ph: 'What do you want to do today?' });
   const ago = Date.now() - +get('set|backup', get('set|born', Date.now()));
-  return [old.length ? h('div', { class: 'note' }, `${old.length} unfinished ${old.length > 1 ? 'tasks' : 'task'} from earlier days`, h('button', { class: 'pill', onclick() { const before = new Map(old.map(([k]) => [k, get(k)])), now = arr(get(b + 'todo')); before.forEach((v, k) => set(k, arr(v).filter(r => r.d || !r.t))); set(b + 'todo', [...now, ...old.map(o => o[1])]); render(); toast('Moved to today', () => { before.forEach((v, k) => set(k, v)); set(b + 'todo', now); render(); }); } }, 'Bring them to today')) : '',
+  return [old.length ? h('div', { class: 'note' }, TF(old.length > 1 ? '{n} unfinished tasks from earlier days' : '{n} unfinished task from earlier days', { n: old.length }), h('button', { class: 'pill', onclick() { const before = new Map(old.map(([k]) => [k, get(k)])), now = arr(get(b + 'todo')); before.forEach((v, k) => set(k, arr(v).filter(r => r.d || !r.t))); set(b + 'todo', [...now, ...old.map(o => o[1])]); render(); toast('Moved to today', () => { before.forEach((v, k) => set(k, v)); set(b + 'todo', now); render(); }); } }, 'Bring them to today')) : '',
     ago > 14 * 864e5 && mem.size > 20 ? h('div', { class: 'note' }, 'Your entries live only in this browser. Keep a fresh copy.', h('button', { class: 'pill', onclick: backup }, 'Download a copy')) : '',
-    h('section', { class: 'hero' }, h('div', {}, h('p', {}, `${DAYS[real.getDay()]}, ${real.getDate()} ${MON[real.getMonth()]}`), h('h1', {}, `Good ${hr < 5 ? 'night' : hr < 12 ? 'morning' : hr < 18 ? 'afternoon' : 'evening'}${name ? ', ' + name : ''}`), h('p', { style: 'margin-bottom:18px' }, count), A('day-' + iso(d), { class: 'pill' }, 'Open today’s page')), h('div', { style: 'padding:22px 24px 0 0;align-self:end', svg: art })),
+    h('section', { class: 'hero' }, h('div', {}, h('p', {}, `${DAYS[real.getDay()]}, ${longDate(real)}`), h('h1', {}, U(T(hr < 5 ? 'Good night' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + (name ? ', ' + name : ''))), h('p', { style: 'margin-bottom:18px' }, count), A('day-' + iso(d), { class: 'pill' }, 'Open today’s page')), h('div', { style: 'padding:22px 24px 0 0;align-self:end', svg: art })),
     h('div', { class: 'g' }, h('div', { class: 'col w4' }, box('grow', 'To do today', td)), h('div', { class: 'col w4' }, box('', 'How do you feel?', h('div', { class: 'in' }, moodPick(d))), box('grow', 'Water', h('div', { class: 'in' }, glasses(d)))),
-      box('w4 full', 'Coming up', up.length ? up.slice(0, 7).map(([x, s, r]) => A(r, { class: 'up' }, h('span', {}, short(x)), h('div', {}, s))) : h('p', { class: 'empty' }, 'Birthdays, trips and appointments for the next 60 days show here.'), A('important-dates', { class: 'lnk', style: 'padding:4px 16px' }, 'Add an important date')),
+      box('w4 full', 'Coming up', up.length ? up.slice(0, 7).map(([x, s, r]) => A(r, { class: 'up' }, h('span', {}, short(x)), h('div', {}, U(s)))) : h('p', { class: 'empty' }, 'Birthdays, trips and appointments for the next 60 days show here.'), A('important-dates', { class: 'lnk', style: 'padding:4px 16px' }, 'Add an important date')),
       box('w8', 'Habits this week', weekGrid('home|habits', thisWeek(), 'Habit', [], { min: 5, ph: 'For example, read 10 pages' })),
       (m => { m.className = 'mini b w4 full'; return m; })(mini(d.getFullYear() < YEAR ? 0 : d.getFullYear() > YEAR ? 11 : d.getMonth())),
-      box('w12', A('yearly-goals', {}, `Goals for ${YEAR}`), g.length ? h('div', { class: 'in chips' }, g.map(r => A('yearly-goals', { class: 'pill', style: r.d ? 'text-decoration:line-through;color:var(--soft)' : 'min-height:40px;border-radius:20px;padding-block:6px' }, String(r.t)))) : h('p', { class: 'empty' }, 'Nothing here yet. ', A('yearly-goals', { class: 'lnk' }, 'Write your first goal'))))];
+      box('w12', A('yearly-goals', {}, TF('Goals for {y}', { y: YEAR })), g.length ? h('div', { class: 'in chips' }, g.map(r => A('yearly-goals', { class: 'pill', style: r.d ? 'text-decoration:line-through;color:var(--soft)' : 'min-height:40px;border-radius:20px;padding-block:6px' }, U(r.t)))) : h('p', { class: 'empty' }, 'Nothing here yet. ', A('yearly-goals', { class: 'lnk' }, 'Write your first goal'))))];
 }
 
 /* ---------- added pages: any page can be followed by more. Kept as "route|pages": [{id, t}], each page writes under "route-x<id>|" ---------- */
 const split = r => { const m = /^(.+)-x([a-z0-9]+)$/.exec(r); if (!m) return [r, null]; const g = arr(get(m[1] + '|pages')).map(obj).find(p => p.id === m[2]); return g ? [m[1], g] : [r, null]; };
 const stack = root => [root, ...arr(get(root + '|pages')).map(p => `${root}-x${obj(p).id}`)];
-const typeName = t => t.startsWith('n:') ? t.slice(2) : (PG[t.slice(2)]?.t || ['Page']).join(' ').trim();
+const typeName = t => t.startsWith('n:') ? T(t.slice(2)) : T(PG[t.slice(2)] ? full1(PG[t.slice(2)]) : 'Page');
 const canAdd = r => { const [id, a] = parse(split(r)[0]); return id !== 'home' && !((PG[id]?.e || id === 'notes') && !arr(get(id + '|list')).includes(a)); };
 const full = r => { const [id, a] = parse(r); if (a) return r; if (id === 'day') return 'day-' + iso(today()); if (/^month/.test(id) || PG[id]?.sc === 'month') return `${id}-${thisMonth()}`; if (/^week/.test(id) || PG[id]?.sc === 'week') return `${id}-${thisWeek()}`; return r; };
 function addPage(root, i, t) {
   const id = uid(), v = [...arr(get(root + '|pages'))]; v.splice(i, 0, { id, t }); set(root + '|pages', v);
-  $('#search').close(); turn = 1; location.hash = `${root}-x${id}`; toast(typeName(t) + ' page added');
+  $('#search').close(); turn = 1; location.hash = `${root}-x${id}`; toast(TF('Page added: {x}', { x: typeName(t) }));
 }
 function extra(root, g, r) {
   const b = r + '|', all = arr(get(root + '|pages')), i = all.findIndex(p => p.id === g.id), kind = String(g.t).slice(0, 2), key = String(g.t).slice(2), pg = kind === 'p:' && PG[key];
   const move = d => () => { const v = [...all]; v.splice(i + d, 0, v.splice(i, 1)[0]); set(root + '|pages', v); render(); };
   const del = () => { const old = [...mem].filter(([k]) => k.startsWith(b)); set(root + '|pages', all.filter(p => p.id !== g.id)); old.forEach(([k]) => set(k, null)); location.hash = stack(root)[i]; toast('Page deleted', () => { set(root + '|pages', all); old.forEach(([k, v]) => set(k, v)); location.hash = r; render(); }); };
   const wk = pg?.sc === 'week', max = wk ? WEEKS() : 12, n = pg?.sc ? inside(get(b + 'n', 0), 1, max, wk ? thisWeek() : thisMonth()) : 0, hop = d => h('button', { class: 'pill', disabled: n + d < 1 || n + d > max, 'aria-label': d < 0 ? 'Previous' : 'Next', svg: ico(d < 0 ? 'l' : 'r'), onclick() { set(b + 'n', n + d); render(); } });
-  const sub = [n ? [h('span', { class: 'quiet' }, wk ? `W${n}, ${weekSpan(n)}` : MON[n - 1]), hop(-1), hop(1)] : '', i > 0 && h('button', { class: 'pill', onclick: move(-1) }, 'Move back'), i < all.length - 1 && h('button', { class: 'pill', onclick: move(1) }, 'Move forward'), h('button', { class: 'pill', onclick: del }, 'Delete page')];
-  if (pg) return [head(...pg.t, ...sub.flat()), pg.p(b, n)];
-  return [head(key, 'page', ...sub.flat()), h('div', { class: 'col' }, box('', null, field(b, ['t', 'Title'])), (TP[key] || TP.Lined)(b))];
+  const sub = [n ? [h('span', { class: 'quiet' }, wk ? `${WN(n)}, ${weekSpan(n)}` : MON[n - 1]), hop(-1), hop(1)] : '', i > 0 && h('button', { class: 'pill', onclick: move(-1) }, 'Move back'), i < all.length - 1 && h('button', { class: 'pill', onclick: move(1) }, 'Move forward'), h('button', { class: 'pill', onclick: del }, 'Delete page')];
+  if (pg) return [head(...ttl(pg), ...sub.flat()), pg.p(b, n)];
+  return [head(T(key), 'page', ...sub.flat()), h('div', { class: 'col' }, box('', null, field(b, ['t', 'Title'])), (TP[key] || TP.Lined)(b))];
 }
 const PICK = [['Yearly pages', YR.filter(p => p[0] !== 'important-dates')], ['Lifestyle', LIFE], ['Fitness', FIT], ['Productivity', PROD]];
 function picker(root, i) {
   const d = $('#search'), out = h('div', { class: 'add' }), q = h('input', { class: 'q', type: 'search', placeholder: 'Find a page', 'aria-label': 'Find a page', oninput: go });
   function go() {
-    const s = q.value.trim().toLowerCase(), ok = t => t.toLowerCase().includes(s), papers = Object.keys(TP).filter(ok), grp = PICK.map(([t, v]) => [t, v.filter(p => ok(p[1]))]).filter(p => p[1].length);
+    const s = q.value.trim().toLowerCase(), ok = t => T(t).toLowerCase().includes(s), papers = Object.keys(TP).filter(ok), grp = PICK.map(([t, v]) => [t, v.filter(p => ok(p[1]))]).filter(p => p[1].length);
     out.replaceChildren(...papers.length ? [h('h3', {}, 'Papers and lists'), h('div', { class: 'cards', style: '--cw:96px' }, papers.map(t => h('button', { class: 'card tmpl', svg: thumb(t), onclick: () => addPage(root, i, 'n:' + t) }, t)))] : [], ...grp.flatMap(([t, v]) => [h('h3', {}, t), h('div', { class: 'cards', style: '--cw:150px' }, v.map(([p, l]) => h('button', { class: 'card', onclick: () => addPage(root, i, 'p:' + p) }, l)))]), papers.length + grp.length ? '' : h('p', { class: 'empty' }, 'No such page.'));
   }
   go(); q.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); d.close(); } };
@@ -650,8 +673,8 @@ function picker(root, i) {
 function pager(r) {
   const lf = $('#leaf'); lf.replaceChildren(); if (!canAdd(r)) return '';
   const [root, g] = split(r), all = stack(root), i = all.indexOf(r), go = (n, label, ic) => all[n] ? A(all[n], { class: 'ib', 'data-dir': n - i, 'aria-label': label, svg: ico(ic) }) : h('span', { class: 'ib', style: 'opacity:.3' , svg: ico(ic) });
-  if (all.length > 1) lf.append(go(i - 1, 'Previous page', 'l'), `Page ${i + 1} of ${all.length}`, go(i + 1, 'Next page', 'r'));
-  return h('footer', { class: 'pager' }, all.length > 1 ? h('div', { class: 'row' }, all.map((p, n) => A(p, { class: 'pill' + (n === i ? ' on' : ''), 'data-dir': n - i || null, 'aria-current': n === i ? 'page' : null }, `${n + 1}. ${n ? String(get(p + '|t', '')).slice(0, 28) || typeName(String(split(p)[1].t)) : name(root)}`))) : '',
+  if (all.length > 1) lf.append(go(i - 1, 'Previous page', 'l'), TF('Page {i} of {n}', { i: i + 1, n: all.length }), go(i + 1, 'Next page', 'r'));
+  return h('footer', { class: 'pager' }, all.length > 1 ? h('div', { class: 'row' }, all.map((p, n) => A(p, { class: 'pill' + (n === i ? ' on' : ''), 'data-dir': n - i || null, 'aria-current': n === i ? 'page' : null }, U(`${n + 1}. ${n ? String(get(p + '|t', '')).slice(0, 28) || typeName(String(split(p)[1].t))   : name(root)}`)))) : '',
     go(i - 1, 'Previous page', 'l'), h('button', { class: 'plus', 'aria-label': 'Add a page after this one', title: 'Add a page after this one', svg: ico('plus'), onclick: () => picker(root, i) }), go(i + 1, 'Next page', 'r'));
 }
 
@@ -688,9 +711,9 @@ const inside = (v, lo, hi, d) => { v = Math.round(+v); return v >= lo && v <= hi
 function name(r) {
   const [root, g] = split(r); if (g) return `${name(root)}: ${String(get(r + '|t', '')) || typeName(String(g.t))}`;
   const [id, a] = parse(r), pg = PG[id];
-  if (id === 'home') return 'Home'; if (id === 'day') return a ? `${DAYS[from(a).getDay()]}, ${short(from(a))}` : 'Day'; if (id === 'month' || id === 'month-review') return `${MON[a - 1] || 'Month'}${id === 'month' ? '' : ' review'}`; if (id === 'week' || id === 'week-review') return `Week ${a}${id === 'week' ? '' : ' review'}`;
-  if (id === 'year') return String(YEAR); if (HUB[id]) return HUB[id][0]; if (id === 'notes') return a ? 'Notebook: ' + entryName(id, a) : 'Notebook'; if (pg.sec) return secName(id, pg.sec - 1);
-  return pg.t.join(' ').trim() + (pg.e && a ? ': ' + entryName(id, a) : pg.sc && a ? (pg.sc === 'week' ? ', week ' + a : ', ' + MON[a - 1]) : '');
+  if (id === 'home') return T('Home'); if (id === 'day') return a ? `${DAYS[from(a).getDay()]}, ${short(from(a))}` : T('Day'); if (id === 'month' || id === 'month-review') return `${MON[a - 1] || T('Month')}${id === 'month' ? '' : ' ' + T('review')}`; if (id === 'week' || id === 'week-review') return `${T('Week')} ${a}${id === 'week' ? '' : ' ' + T('review')}`;
+  if (id === 'year') return String(YEAR); if (HUB[id]) return T(HUB[id][0]); if (id === 'notes') return T('Notebook') + (a ? ': ' + entryName(id, a) : ''); if (pg.sec) return secName(id, pg.sec - 1);
+  return T(full1(pg)) + (pg.e && a ? ': ' + entryName(id, a) : pg.sc && a ? ', ' + (pg.sc === 'week' ? WN(a) : MON[a - 1]) : '');
 }
 function build(r) {
   const [root, g] = split(r); if (g) return extra(root, g, r);
@@ -700,28 +723,28 @@ function build(r) {
   if (id === 'month') return monthPage(inside(a, 1, 12, thisMonth()));
   if (id === 'month-review') { const m = inside(a, 1, 12, thisMonth()), b = `month-review-${m}|`; return [head(MON[m - 1], 'review', pill('month-' + m, 'Monthly plan'), pill(id + '-' + m, 'Monthly review', true), monthPick(id, m)), review(b, 'This month was', box('', 'Monthly rating', h('div', { class: 'in', style: 'padding-block:6px' }, ['Personal', 'Family', 'Marriage', 'Social', 'Health', 'Study', 'Career'].map((t, i) => { const e = rate(b + 'r' + i, t, 'star', 10); e.querySelectorAll('button').forEach(x => x.style.width = '25px'); return e; }))))]; }
   if (id === 'week') return weekPage(inside(a, 1, WEEKS(), thisWeek()));
-  if (id === 'week-review') { const n = inside(a, 1, WEEKS(), thisWeek()), b = `week-review-${n}|`; return [head('Week ' + n, 'review', pill('week-' + n, 'Weekly plan'), pill(id + '-' + n, 'Weekly review', true), weekBar(id, n)), review(b, 'This week was', h('div', { class: 'g' }, text('w6', 'Important dates', b + 'dates', 5), text('w6', 'Next week focus', b + 'next', 5)))]; }
+  if (id === 'week-review') { const n = inside(a, 1, WEEKS(), thisWeek()), b = `week-review-${n}|`; return [head(T('Week') + ' ' + n, 'review', pill('week-' + n, 'Weekly plan'), pill(id + '-' + n, 'Weekly review', true), weekBar(id, n)), review(b, 'This week was', h('div', { class: 'g' }, text('w6', 'Important dates', b + 'dates', 5), text('w6', 'Next week focus', b + 'next', 5)))]; }
   if (id === 'day') return dayPage(/^\d{4}-\d\d-\d\d$/.test(a) && from(a) >= FIRST && from(a) <= LAST ? a : iso(today()));
   if (HUB[id]) return [head(HUB[id][0], ''), h('div', { class: 'cards hub', style: '--cw:220px;margin-bottom:14px' }, HUB[id][1].map(([p, t]) => A(p, { class: 'card' }, t))), h('div', { class: 'g' }, inkBox('w12', 'Free page', id + '|ink'))];
   if (id === 'notes') {
     const all = arr(get('notes|list'));
-    if (a && all.includes(a)) { const b = `notes-${a}|`, t = get(b + 'type'); return [head(t, 'page', A('notes', { class: 'pill' }, 'All pages'), h('button', { class: 'pill', onclick: () => drop('notes', a) }, 'Delete')), h('div', { class: 'col' }, box('', null, field(b, ['t', 'Title'])), (TP[t] || TP.Lined)(b))]; }
+    if (a && all.includes(a)) { const b = `notes-${a}|`, t = get(b + 'type'); return [head(T(t), 'page', A('notes', { class: 'pill' }, 'All pages'), h('button', { class: 'pill', onclick: () => drop('notes', a) }, 'Delete')), h('div', { class: 'col' }, box('', null, field(b, ['t', 'Title'])), (TP[t] || TP.Lined)(b))]; }
     return [head('Notebook', ''), all.length ? h('div', { class: 'cards', style: '--cw:200px' }, all.map(e => entryCard('notes', e))) : '', h('p', { class: 'quiet', style: 'margin:' + (all.length ? '26px' : '0') + ' 0 12px' }, 'Choose a paper to start a new page'), h('div', { class: 'cards', style: '--cw:118px' }, Object.keys(TP).map(t => h('button', { class: 'card tmpl', svg: thumb(t), onclick: () => make('notes', { type: t }) }, t)))];
   }
   if (pg.e) {
     const all = arr(get(id + '|list'));
-    if (a && all.includes(a)) return [head(...pg.t, id === 'book-review' && linked().filter(([, i]) => i.rev === a).slice(0, 1).map(([k]) => A(k.split('|')[0], { class: 'pill', 'data-dir': -1 }, 'Back to library')), pill(id, 'All'), h('button', { class: 'pill', onclick: () => make(id) }, 'New ' + pg.e), h('button', { class: 'pill', onclick: () => drop(id, a) }, 'Delete')), pg.p(`${id}-${a}|`)];
-    return [head(...pg.t), h('div', { class: 'cards' }, h('button', { class: 'card new', onclick: () => make(id) }, '+ New ' + pg.e), all.map(e => entryCard(id, e)))];
+    if (a && all.includes(a)) return [head(...ttl(pg), id === 'book-review' && linked().filter(([, i]) => i.rev === a).slice(0, 1).map(([k]) => A(k.split('|')[0], { class: 'pill', 'data-dir': -1 }, 'Back to library')), pill(id, 'All'), h('button', { class: 'pill', onclick: () => make(id) }, lang === 'en' ? 'New ' + pg.e : 'New entry'), h('button', { class: 'pill', onclick: () => drop(id, a) }, 'Delete')), pg.p(`${id}-${a}|`)];
+    return [head(...ttl(pg)), h('div', { class: 'cards' }, h('button', { class: 'card new', onclick: () => make(id) }, '+ ' + (lang === 'en' ? 'New ' + pg.e : T('New entry'))), all.map(e => entryCard(id, e)))];
   }
-  if (pg.sc) { const wk = pg.sc === 'week', n = wk ? inside(a, 1, WEEKS(), thisWeek()) : inside(a, 1, 12, thisMonth()); return [head(...pg.t, wk ? weekBar(id, n) : [h('span', { class: 'quiet' }, MON[n - 1]), monthPick(id, n)]), pg.p(pg.shared ? id + '|' : `${id}-${n}|`, n)].flat(); }
-  return [pg.sec ? head(secName(id, pg.sec - 1), '') : head(...pg.t, YR.some(y => y[0] === id) ? pill('year', 'Year') : ''), pg.p(id + '|')];
+  if (pg.sc) { const wk = pg.sc === 'week', n = wk ? inside(a, 1, WEEKS(), thisWeek()) : inside(a, 1, 12, thisMonth()); return [head(...ttl(pg), wk ? weekBar(id, n) : [h('span', { class: 'quiet' }, MON[n - 1]), monthPick(id, n)]), pg.p(pg.shared ? id + '|' : `${id}-${n}|`, n)].flat(); }
+  return [pg.sec ? head(U(secName(id, pg.sec - 1)), '') : head(...ttl(pg), YR.some(y => y[0] === id) ? pill('year', 'Year') : ''), pg.p(id + '|')];
 }
 let lastR = '';
 function render() {
   const r = full(location.hash.slice(1) || 'home'), [id, a] = parse(split(r)[0]), dir = lastR && lastR !== r && !calm.matches && !document.hidden ? turn : 0, y = Math.max(0, -$('#paper').getBoundingClientRect().top), old = dir && copyPage(); turn = 0; flying?.remove(); shownDay = iso(new Date());
   let out; try { out = build(r); } catch (e) { console.error(e); out = [head('Something went wrong', ''), h('p', {}, 'This page did not open. Your entries are safe. Try another page or reload.')]; }
   $('#view').replaceChildren(...[out, pager(r)].flat(9).filter(x => x != null && x !== false && x !== ''));
-  document.title = id === 'home' ? `Planner ${YEAR}` : `${name(r)} – Planner ${YEAR}`;
+  document.title = id === 'home' ? T('Planner') + ' ' + YEAR : `${name(r)} – ${T('Planner')} ${YEAR}`;
   nav(id, a); document.body.classList.remove('nav'); if (lastR !== r && lastR) scrollTo(0, 0); lastR = r;
   if (!CSS.supports('field-sizing', 'content')) document.querySelectorAll('#view textarea').forEach(fit);
   document.querySelectorAll('#view input').forEach(faint);
@@ -737,7 +760,7 @@ function nav(id, a) {
   const group = (hub, [t, items, i]) => { const open = id === hub || items.some(p => p[0] === id); return h('details', { open }, h('summary', { svg: ico(i) }, t), hub !== 'yr' && L(hub, 'All pages'), items.map(p => L(p[0], p[1]))); };
   const sy = $('#side').scrollTop;
   $('#side').replaceChildren(A('home', { class: 'brand' }, String(YEAR)), L('home', 'Home', 'home'), L('day', 'Day', 'day'), L('week', 'Week', 'week'), L('month', 'Month', 'month'), L('year', 'Year', 'year'), h('hr'),
-    group('yr', ['Yearly pages', YR, 'star']), ...Object.entries(HUB).map(([k, v]) => group(k, v)), L('notes', 'Notebook', 'notes'), h('hr'), ...SECT.map((s, i) => L(s, secName(s, i), 'star')), h('hr'), h('button', { svg: ico('tune'), onclick: panel }, 'Colours and settings'));
+    group('yr', ['Yearly pages', YR, 'star']), ...Object.entries(HUB).map(([k, v]) => group(k, v)), L('notes', 'Notebook', 'notes'), h('hr'), ...SECT.map((s, i) => L(s, U(secName(s, i)), 'star')), h('hr'), h('button', { svg: ico('tune'), onclick: panel }, 'Colours and settings'));
   $('#side').scrollTop = sy;
   const on = id === 'year' || y ? 0 : m || -1;
   if (!$('#tabs').children.length) { for (const n of ['#tabs', '#mark']) $(n).append(A('year', { tabindex: n === '#mark' ? -1 : null }, 'Year'), ...M3.map((t, i) => A('month-' + (i + 1), { tabindex: n === '#mark' ? -1 : null }, t))); theme(); }
@@ -747,19 +770,21 @@ function nav(id, a) {
 }
 
 /* ---------- colours and settings ---------- */
+const langPick = c => h('select', { class: c, 'aria-label': 'Language', onchange() { set('set|lang', this.value); speak(); render(); if (!$('#panel').hidden) panel(); } }, Object.entries(LANGS).map(([k, v]) => h('option', { value: k, selected: k === lang }, U(v[0]))));
 function panel() {
   document.body.classList.remove('nav'); const p = $('#panel'); p.hidden = false;
   const c = colours(), put = v => { set('set|theme', v); theme(); panel(); };
-  const row = (i, label) => { const sw = h('input', { type: 'color', class: 'sw', id: 'c' + i, value: c[i], oninput() { save(this.value); hx.value = this.value; } }), hx = h('input', { class: 'hex', value: c[i], maxlength: 7, 'aria-label': label + ', colour code', oninput() { const v = this.value.trim().replace(/^#?/, '#'); if (isHex(v)) { sw.value = v; save(v); } } }), save = v => { const n = [...colours()]; n[i] = v; set('set|theme', n); theme(); }; return h('div', { class: 'cp' }, sw, h('label', { for: 'c' + i }, label), hx); };
+  const row = (i, label) => { const sw = h('input', { type: 'color', class: 'sw', id: 'c' + i, value: c[i], oninput() { save(this.value); hx.value = this.value; } }), hx = h('input', { class: 'hex', value: c[i], maxlength: 7, 'aria-label': T(label) + ', ' + T('colour code'), oninput() { const v = this.value.trim().replace(/^#?/, '#'); if (isHex(v)) { sw.value = v; save(v); } } }), save = v => { const n = [...colours()]; n[i] = v; set('set|theme', n); theme(); }; return h('div', { class: 'cp' }, sw, h('label', { for: 'c' + i }, label), hx); };
   const two = (k, opts, d) => h('div', { class: 'two' }, opts.map(([v, t]) => h('button', { class: 'pill' + (get(k, d) === v ? ' on' : ''), 'aria-pressed': get(k, d) === v, onclick() { mem.set(k, v); dirty.add(k); flush(); panel(); render(); } }, t)));
   const n = h('input', { class: 'q', style: 'width:100%;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px', 'aria-label': 'Your name', placeholder: 'Your name', value: get('set|name', ''), oninput() { set('set|name', this.value); }, onchange: render });
   const last = +get('set|backup', 0), f = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange() { restore(this.files[0]); this.value = ''; } });
   p.replaceChildren(h('button', { class: 'ib', style: 'float:right', 'aria-label': 'Close', svg: ico('x'), onclick: shut }), h('h2', {}, 'Colours'),
     h('div', { class: 'pre' }, Object.entries(PRE).map(([t, v]) => h('button', { class: v.join() === c.join() ? 'on' : null, onclick: () => put(v) }, h('i', {}, v.map(x => h('b', { style: 'background:' + x }))), t))),
     h('h3', {}, 'Any colour you like'), row(0, 'Cover'), row(1, 'Tabs and marks'), row(2, 'Paper'),
-    h('h3', {}, 'Week starts on'), two('set|sow', [['mon', 'Monday'], ['sun', 'Sunday']], 'mon'), h('h3', {}, 'Clock'), two('set|h12', [[true, '1 PM'], [false, '13:00']], H12), h('h3', {}, 'Name'), n,
+    h('h3', {}, 'Language'), langPick('q'),
+    h('h3', {}, 'Week starts on'), two('set|sow', [['mon', 'Monday'], ['sun', 'Sunday']], 'mon'), h('h3', {}, 'Clock'), two('set|h12', [[true, '1 PM'], [false, '13:00']], H12), h('h3', {}, 'Your name'), n,
     h('h3', {}, 'Your entries'), h('p', { class: 'quiet', style: 'margin-bottom:12px' }, 'They are kept only in this browser on this device. Clearing browser data removes them, so download a copy now and then. Open the copy on another device to move everything there.'),
-    h('div', { class: 'two' }, h('button', { class: 'pill main', onclick: backup }, 'Download a copy'), h('button', { class: 'pill', onclick: () => f.click() }, 'Open a copy')), f, h('p', { class: 'quiet', style: 'margin-top:10px' }, last ? 'Last copy: ' + new Date(last).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : 'No copy downloaded yet.'));
+    h('div', { class: 'two' }, h('button', { class: 'pill main', onclick: backup }, 'Download a copy'), h('button', { class: 'pill', onclick: () => f.click() }, 'Open a copy')), f, h('p', { class: 'quiet', style: 'margin-top:10px' }, last ? T('Last copy') + ': ' + fullDate(new Date(last)) : 'No copy downloaded yet.'));
 }
 function shut() { $('#panel').hidden = true; $('#tune').focus(); }
 
@@ -783,7 +808,7 @@ async function restore(file) {
   if (!file) return; let j; try { j = JSON.parse(await file.text()); } catch (e) {}
   if (!j || j.app !== DB || !j.entries || typeof j.entries !== 'object') return toast('This file is not a copy of this planner.');
   const n = Object.keys(j.entries).length, d = $('#search');
-  d.replaceChildren(h('p', { style: 'margin:0 0 6px;font-weight:600' }, 'Replace what is in this browser?'), h('p', { class: 'quiet', style: 'margin-bottom:16px' }, `The copy from ${new Date(j.saved).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} has ${n} entries and ${Object.keys(obj(j.photos)).length} photos. It takes the place of everything written here now.`),
+  d.replaceChildren(h('p', { style: 'margin:0 0 6px;font-weight:600' }, 'Replace what is in this browser?'), h('p', { class: 'quiet', style: 'margin-bottom:16px' }, TF('Copy from {d}: {n} entries, {p} photos. It takes the place of everything written here now.', { d: isNaN(new Date(j.saved)) ? '?' : fullDate(new Date(j.saved)), n, p: Object.keys(obj(j.photos)).length })),
     h('div', { class: 'two' }, h('button', { class: 'pill', onclick: () => d.close() }, 'Cancel'), h('button', { class: 'pill main', async onclick() {
       d.close(); const was = new Map(mem);
       for (const [id, u] of Object.entries(obj(j.photos))) if (/^ph_[a-z0-9]+$/.test(id) && /^data:image\/(jpeg|png|webp);base64,/.test(u)) { const s = atob(u.split(',')[1]); await putPhoto(id, new Blob([Uint8Array.from(s, c => c.charCodeAt(0))], { type: 'image/jpeg' })); }
@@ -799,24 +824,31 @@ function search() {
   const words = v => typeof v === 'string' ? (/^(ph_|#|\d{4}-\d\d-\d\d$)/.test(v) ? [] : [v]) : Array.isArray(v) ? v.flatMap(words) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => ['id', 'c', 'p'].includes(k) && typeof x !== 'string' ? [] : k === 'id' || k === 'rev' ? [] : words(x)) : [];
   function go() {
     const s = q.value.trim().toLowerCase(); if (!s) return out.replaceChildren();
-    const hit = [...YR, ...LIFE, ...FIT, ...PROD, ['notes', 'Notebook'], ...MON.map((m, i) => ['month-' + (i + 1), m])].filter(p => p[1].toLowerCase().includes(s)).slice(0, 6).map(([r, t]) => [r, t, 'Page']);
+    const hit = [...YR, ...LIFE, ...FIT, ...PROD, ['notes', 'Notebook'], ...MON.map((m, i) => ['month-' + (i + 1), m])].filter(p => T(p[1]).toLowerCase().includes(s)).slice(0, 6).map(([r, t]) => [r, t, 'Page']);
     for (const [k, v] of mem) { if (hit.length > 40) break; const r = k.split('|')[0]; if (r === 'set' || /\|(ink|type|keys|list|pages|n)$/.test(k)) continue; const w = words(v).find(x => x.toLowerCase().includes(s)); if (w) { const i = Math.max(0, w.toLowerCase().indexOf(s) - 40); hit.push([r, name(r), (i ? '…' : '') + w.slice(i, i + 120)]); } }
-    out.replaceChildren(...hit.map(([r, t, w]) => A(r, { class: 'res', onclick: () => d.close() }, h('b', {}, t), h('span', {}, w))), hit.length ? '' : h('p', { class: 'empty' }, 'Nothing found.'));
+    out.replaceChildren(...hit.map(([r, t, w]) => A(r, { class: 'res', onclick: () => d.close() }, h('b', {}, U(T(t))), h('span', {}, U(T(w))))), hit.length ? '' : h('p', { class: 'empty' }, 'Nothing found.'));
   }
   q.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); d.close(); } if (e.key === 'Enter') out.querySelector('a')?.click(); };
   d.replaceChildren(q, out); d.showModal(); q.focus();
 }
 
 /* ---------- start ---------- */
+function speak() { // puts the chosen language on the fixed parts of the page
+  setLang(get('set|lang') || guess());
+  $('#find').innerHTML = ico('find') + '<span class="save-l"></span>'; $('#tune').innerHTML = ico('tune') + '<span class="save-l"></span>'; $('#find span').textContent = T('Search'); $('#tune span').textContent = T('Colours');
+  $('#find').setAttribute('aria-label', T('Search')); $('#tune').setAttribute('aria-label', T('Colours and settings')); $('#menu').setAttribute('aria-label', T('Open sections'));
+  $('#globe').replaceChildren(h('span', { class: 'gl', svg: ico('globe') }, h('span', { class: 'save-l' }, U(LANGS[lang][0])), h('span', { class: 'gc' }, U(lang.toUpperCase()))), langPick());
+  $('#tabs').replaceChildren(); $('#mark').replaceChildren(); if (idb) saved();
+}
 $('#menu').insertAdjacentHTML('beforeend', ico('menu')); $('#menu').onclick = () => document.body.classList.add('nav');
-$('#find').innerHTML = ico('find') + '<span class="save-l">Search</span>'; $('#find').setAttribute('aria-label', 'Search'); $('#find').onclick = search;
-$('#tune').innerHTML = ico('tune') + '<span class="save-l">Colours</span>'; $('#tune').setAttribute('aria-label', 'Colours and settings'); $('#tune').onclick = () => $('#panel').hidden ? panel() : shut();
+$('#find').onclick = search;
+$('#tune').onclick = () => $('#panel').hidden ? panel() : shut();
 $('#shade').onclick = () => document.body.classList.remove('nav'); $('#search').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#panel').hidden) shut(); document.body.classList.remove('nav'); } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!$('#search').open) search(); } });
 theme();
 openStore().then(() => {
   if (!mem.has('set|born')) set('set|born', Date.now());
-  theme(); addEventListener('hashchange', render); render(); saved(); flush();
+  speak(); theme(); addEventListener('hashchange', render); render(); saved(); flush();
   matchMedia('(max-width:640px)').addEventListener('change', () => { if (!typing()) render(); });
   navigator.storage?.persist?.().catch(() => {}); tidyPhotos().catch(() => {});
 });

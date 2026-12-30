@@ -143,7 +143,12 @@ td.t{width:34px;border-left:0}td.c{width:44px;text-align:center}
 .key .brush{width:20px;height:20px}
 .sw{appearance:none;width:30px;height:30px;border-radius:50%;cursor:pointer;flex:none;overflow:hidden;border:1px solid var(--line)}
 .sw::-webkit-color-swatch-wrapper{padding:0}.sw::-webkit-color-swatch{border:0;border-radius:50%}.sw::-moz-color-swatch{border:0;border-radius:50%}
-.mchip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 13px 0 9px;border:1px solid var(--line);border-radius:999px;font-size:15px}.mchip i{width:18px;height:18px;border-radius:50%;background:var(--k)}.mchip.on{background:var(--wash2);border-color:var(--accent)}
+.faces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.faces button,.em,.yr.mood button,.key .emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.faces button{aspect-ratio:1;max-height:58px;width:100%;min-height:42px;display:grid;place-items:center;border:1.5px solid transparent;border-radius:14px;font-size:29px;line-height:1;transition:transform .15s}.faces button:hover{background:var(--wash)}.faces button i{width:24px;height:24px;border-radius:50%;background:var(--k)}
+.faces:has(.on) button:not(.on){opacity:.5}.faces button.on{background:color-mix(in srgb,var(--k) 38%,var(--paper));border-color:var(--k);transform:scale(1.08)}
+.em{font-style:normal;font-size:17px;line-height:1;width:auto;height:auto;border-radius:0}.yr.mood button{background:color-mix(in srgb,var(--k,transparent) 45%,var(--paper));display:grid;place-items:center;padding:0;font-size:min(17px,1.35em);line-height:1;overflow:hidden}
+.key input[type=text].emo{flex:0 0 38px;width:38px;text-align:center;font-size:20px;padding:0}
+#globe{position:relative;display:inline-flex}#globe .gl{display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;color:var(--ink);justify-content:center}#globe .gc{display:none}#globe select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}#globe:focus-within .gl{outline:2px solid var(--accent)}
 
 /* cards, photos */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--cw,210px)),1fr));gap:14px}
@@ -196,11 +201,12 @@ a.card:hover,button.card:hover{border-color:var(--accent);background:var(--wash)
 /* panel, search, toast */
 #panel{position:fixed;inset:0 0 0 auto;width:min(370px,100%);background:var(--paper);z-index:20;overflow:auto;padding:20px 22px 40px;box-shadow:0 0 0 1px var(--line),-14px 0 44px #0003}
 #panel h2{font:400 38px/1.1 "Great Vibes",cursive;margin:0 0 10px}#panel h3{font-size:16px;font-weight:600;margin:24px 0 10px}
-.pre{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pre button{border:1px solid var(--line);border-radius:12px;padding:8px 4px;font-size:14px}.pre button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.pre{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pre button{border:1px solid var(--line);border-radius:12px;padding:8px 0;font-size:12px;min-width:0}.pre button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .pre i{display:flex;height:30px;margin:0 6px 6px;border-radius:7px;overflow:hidden;border:1px solid var(--line)}.pre i b{flex:1}
 .cp{display:flex;align-items:center;gap:12px;min-height:54px;border-bottom:1px solid var(--hair)}.cp label{flex:1}.cp .sw{width:42px;height:42px}.cp .hex{width:98px;border:1px solid var(--line);border-radius:9px;min-height:40px;padding:0 9px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .pill{width:100%}
 dialog{border:0;border-radius:20px;background:var(--paper);color:var(--ink);width:min(620px,calc(100% - 32px));padding:18px;box-shadow:0 20px 70px #0005;margin-top:9vh;max-height:80vh}dialog::backdrop{background:#0006}
+select.q{width:100%;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px}select option{background:var(--paper);color:var(--ink)}
 dialog .q{width:100%;border:1px solid var(--line);border-radius:12px;min-height:48px;padding:0 14px}
 .res{display:block;padding:10px 12px;border-radius:10px;overflow-wrap:anywhere}.res:hover{background:var(--wash)}.res b{font-weight:600;display:block}.res span{color:var(--soft);font-size:15px}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:14px;padding:8px 10px 8px 18px;display:flex;align-items:center;gap:14px;z-index:40;max-width:calc(100% - 32px);min-height:48px}
@@ -231,7 +237,7 @@ body.nav #side{transform:none;visibility:visible}body.nav #shade{display:block;p
 .stack td.big{grid-column:1/3;padding-right:44px}.stack td.t{padding:0;position:absolute;right:6px;top:6px}.stack td .ck{margin:4px 0}
 .wk,.wk tbody,.wk thead{display:block}.wk tr{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));border-bottom:1px solid var(--line);position:relative;padding-inline:8px}.wk td,.wk th{border:0;grid-column:span 14;width:auto!important}.wk thead th:not(.c){display:none}.wk .c{grid-column:span 2!important}.wk td.opt{grid-column:span 7}.wk td>textarea{padding:8px 34px 2px 8px}.wk td.opt>textarea{padding-right:8px}.wk td.c .ck{width:26px;height:26px;margin:5px auto 9px}.wk td.t{position:absolute;right:4px;top:4px;width:32px!important}
 .yr i{display:none}.sl input{font-size:14px}.sl input::-webkit-calendar-picker-indicator{display:none}
-.board{columns:2;column-gap:10px}.save-l{display:none}}
+.board{columns:2;column-gap:10px}.save-l{display:none}#save{font-size:12px;line-height:1.3;flex:1;min-width:0}#globe .gl{padding:0 6px;gap:5px}#globe .gc{display:inline;font-weight:500}#top .ib{padding:0 8px;min-width:42px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -239,7 +245,7 @@ body.nav #side{transform:none;visibility:visible}body.nav #shade{display:block;p
 <div id="book">
 <nav id="side" aria-label="Sections"></nav>
 <main id="paper"><div id="rings"></div>
-<div id="top"><button class="ib" id="menu" aria-label="Open sections"></button><span id="save" role="status"></span><span id="leaf"></span><button class="ib" id="find"></button><button class="ib" id="tune"></button></div>
+<div id="top"><button class="ib" id="menu" aria-label="Open sections"></button><span id="save" role="status"></span><span id="leaf"></span><span id="globe"></span><button class="ib" id="find"></button><button class="ib" id="tune"></button></div>
 <div id="view"><noscript>The planner needs JavaScript to open.</noscript></div></main>
 <nav id="tabs" aria-label="Months"></nav><div id="mark" aria-hidden="true"></div>
 </div>
@@ -247,6 +253,7 @@ body.nav #side{transform:none;visibility:visible}body.nav #shade{display:block;p
 <aside id="panel" hidden aria-label="Colours and settings"></aside>
 <dialog id="search" aria-label="Search"></dialog>
 <div id="toast" role="status" hidden></div>
+<script src="lang.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
