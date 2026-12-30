@@ -30,16 +30,16 @@ Add words|Добавить текст|Додати текст|Añadir texto|Text
 Address|Адрес|Адреса|Dirección|Adresse|Adresse|Endereço
 After|После|Після|Después|Nachher|Après|Depois
 After picture|Фото «после»|Фото «після»|Foto de después|Nachher-Bild|Photo après|Foto de depois
-Afternoon routine|Дневные дела|Денна рутина|Rutina de tarde|Mittagsroutine|Routine de l’après-midi|Rotina da tarde
-Agenda|Повестка|Порядок денний|Agenda|Agenda|Ordre du jour|Pauta
+Afternoon routine|Дневные дела|Денні справи|Rutina de tarde|Nachmittagsroutine|Routine de l’après-midi|Rotina da tarde
+Agenda|Повестка дня|Порядок денний|Agenda|Agenda|Ordre du jour|Pauta
 All|Все|Усі|Todo|Alle|Tout|Tudo
 All pages|Все страницы|Усі сторінки|Todas las páginas|Alle Seiten|Toutes les pages|Todas as páginas
 Amount|Сумма|Сума|Importe|Betrag|Montant|Valor
 Any colour|Любой цвет|Будь-який колір|Cualquier color|Beliebige Farbe|Toute couleur|Qualquer cor
 Any colour you like|Любой цвет на ваш вкус|Будь-який колір на ваш смак|El color que quieras|Deine Wunschfarbe|La couleur de votre choix|A cor que você quiser
-Any pen colour|Любой цвет пера|Будь-який колір пера|Cualquier color de pluma|Beliebige Stiftfarbe|Toute couleur de stylo|Qualquer cor de caneta
+Any pen colour|Любой цвет ручки|Будь-який колір ручки|Cualquier color de pluma|Beliebige Stiftfarbe|Toute couleur de stylo|Qualquer cor de caneta
 Appointment|Встреча|Зустріч|Cita|Termin|Rendez-vous|Compromisso
-Appointment tracker|Встречи и записи|Зустрічі та записи|Citas|Termine|Rendez-vous|Compromissos
+Appointment tracker|Встречи и визиты|Зустрічі та візити|Citas|Termine|Rendez-vous|Compromissos
 Audiobook|Аудиокнига|Аудіокнига|Audiolibro|Hörbuch|Livre audio|Audiolivro
 Author|Автор|Автор|Autor|Autor|Auteur|Autor
 Average {v} glasses, days filled in: {n}|В среднем стаканов: {v}, заполнено дней: {n}|У середньому склянок: {v}, заповнено днів: {n}|Media de vasos: {v}, días anotados: {n}|Gläser im Schnitt: {v}, eingetragene Tage: {n}|Verres en moyenne : {v}, jours remplis : {n}|Média de copos: {v}, dias preenchidos: {n}
@@ -61,7 +61,7 @@ Book deleted|Книга удалена|Книгу видалено|Libro elimina
 Book removed. Its review is kept in Book review.|Книга убрана с полки. Её отзыв остался в разделе «Отзыв о книге».|Книгу прибрано з полиці. Її відгук залишився в розділі «Відгук про книгу».|Libro retirado. Su reseña sigue en Reseña de libro.|Buch entfernt. Die Rezension bleibt unter Buchrezension.|Livre retiré. Son avis reste dans Avis de lecture.|Livro removido. A resenha continua em Resenha de livro.
 Book review|Отзыв о книге|Відгук про книгу|Reseña de libro|Buchrezension|Avis de lecture|Resenha de livro
 Book title|Название книги|Назва книги|Título del libro|Buchtitel|Titre du livre|Título do livro
-Book to read|Книги к прочтению|Книги до прочитання|Libros por leer|Leseliste|Livres à lire|Livros para ler
+Book to read|Хочу прочитать|Хочу прочитати|Libros por leer|Leseliste|Livres à lire|Livros para ler
 Breakfast|Завтрак|Сніданок|Desayuno|Frühstück|Petit-déjeuner|Café da manhã
 Bring them to today|Перенести на сегодня|Перенести на сьогодні|Traerlas a hoy|Auf heute verschieben|Les reporter à aujourd’hui|Trazer para hoje
 Bust|Грудь|Груди|Pecho|Brust|Poitrine|Busto
@@ -110,7 +110,7 @@ Dash lined|Пунктир|Пунктир|Línea discontinua|Gestrichelt|Pointill
 Date|Дата|Дата|Fecha|Datum|Date|Data
 Dates|Даты|Дати|Fechas|Daten|Dates|Datas
 Day|День|День|Día|Tag|Jour|Dia
-Day by day|По дням|За днями|Día a día|Tag für Tag|Jour par jour|Dia a dia
+Day by day|День за днём|День за днем|Día a día|Tag für Tag|Jour par jour|Dia a dia
 Day {n} of 365, week {w}|День {n} из 365, неделя {w}|День {n} з 365, тиждень {w}|Día {n} de 365, semana {w}|Tag {n} von 365, Woche {w}|Jour {n} sur 365, semaine {w}|Dia {n} de 365, semana {w}
 days|дней|днів|días|Tage|jours|dias
 Deadline|Срок|Термін|Fecha límite|Frist|Échéance|Prazo
@@ -141,7 +141,7 @@ E-book|Электронная|Електронна|E-book|E-Book|E-book|E-book
 empty|пусто|порожньо|vacío|leer|vide|vazio
 End date|Дата окончания|Дата завершення|Fecha de fin|Enddatum|Date de fin|Data final
 Eraser|Ластик|Гумка|Goma|Radierer|Gomme|Borracha
-Evening routine|Вечерние дела|Вечірня рутина|Rutina de noche|Abendroutine|Routine du soir|Rotina da noite
+Evening routine|Вечерние дела|Вечірні справи|Rutina de noche|Abendroutine|Routine du soir|Rotina da noite
 Exercise|Упражнение|Вправа|Ejercicio|Übung|Exercice|Exercício
 Exercise focus|Упор в тренировке|Акцент тренування|Enfoque del ejercicio|Trainingsfokus|Objectif de l’exercice|Foco do exercício
 Exercises: weight and reps|Упражнения: вес и повторы|Вправи: вага й повтори|Ejercicios: peso y repeticiones|Übungen: Gewicht und Wdh.|Exercices : poids et répétitions|Exercícios: peso e repetições
@@ -182,10 +182,10 @@ Google Calendar|Google Календарь|Google Календар|Google Calenda
 Graphed|Мелкая клетка|Дрібна клітинка|Milimetrado|Millimeter|Millimétré|Milimetrado
 Great|Отлично|Чудово|Genial|Super|Super|Ótimo
 Grid|Клетка|Клітинка|Cuadrícula|Kariert|Quadrillé|Quadriculado
-h|ч|г|h|h|h|h
+h|ч|год|h|h|h|h
 Habit|Привычка|Звичка|Hábito|Gewohnheit|Habitude|Hábito
 Habits|Привычки|Звички|Hábitos|Gewohnheiten|Habitudes|Hábitos
-Habits this week|Привычки на неделе|Звички на тижні|Hábitos de la semana|Gewohnheiten der Woche|Habitudes de la semaine|Hábitos da semana
+Habits this week|Привычки этой недели|Звички цього тижня|Hábitos de la semana|Gewohnheiten der Woche|Habitudes de la semaine|Hábitos da semana
 Heading|Заголовок|Заголовок|Título|Überschrift|Titre|Título
 Health|Здоровье|Здоров’я|Salud|Gesundheit|Santé|Saúde
 Health and wellness|Здоровье и забота о себе|Здоров’я та турбота про себе|Salud y bienestar|Gesundheit und Wohlbefinden|Santé et bien-être|Saúde e bem-estar
@@ -208,7 +208,7 @@ Important dates|Важные даты|Важливі дати|Fechas importantes
 Important, not urgent|Важно, не срочно|Важливо, не терміново|Importante, no urgente|Wichtig, nicht dringend|Important, pas urgent|Importante, não urgente
 In charge|Ответственный|Відповідальний|Responsable|Zuständig|Responsable|Responsável
 Ingredients|Ингредиенты|Інгредієнти|Ingredientes|Zutaten|Ingrédients|Ingredientes
-Instruction|Инструкция|Інструкція|Instrucciones|Anleitung|Instructions|Instruções
+Instruction|Порядок действий|Порядок дій|Instrucciones|Anleitung|Instructions|Instruções
 Intensity|Интенсивность|Інтенсивність|Intensidad|Intensität|Intensité|Intensidade
 Item|Вещь|Річ|Artículo|Artikel|Article|Item
 Language|Язык|Мова|Idioma|Sprache|Langue|Idioma
@@ -217,14 +217,14 @@ Left lined|Линейка слева|Лінійка ліворуч|Rayado izquie
 Letter|Письмо|Лист|Carta|Brief|Lettre|Carta
 Letter to myself|Письмо себе|Лист собі|Carta para mí|Brief an mich|Lettre à moi-même|Carta para mim
 Lifestyle|Образ жизни|Стиль життя|Estilo de vida|Lifestyle|Style de vie|Estilo de vida
-Light|Слабые|Слабкі|Ligero|Leicht|Léger|Leve
+Light|Слабые|Слабкі|Leve|Leicht|Léger|Leve
 Line deleted|Строка удалена|Рядок видалено|Línea eliminada|Zeile gelöscht|Ligne supprimée|Linha excluída
 Line width|Толщина линии|Товщина лінії|Grosor|Strichstärke|Épaisseur|Espessura
 Lined|Линейка|Лінійка|Rayado|Liniert|Ligné|Pautado
 List|Список|Список|Lista|Liste|Liste|Lista
 Location|Место|Місце|Lugar|Ort|Lieu|Local
 Long term goals|Долгосрочные цели|Довгострокові цілі|Metas a largo plazo|Langfristige Ziele|Objectifs à long terme|Metas de longo prazo
-Low|Грустно|Сумно|Bajo|Niedergeschlagen|Bas|Baixo
+Low|Грустно|Сумно|Triste|Niedergeschlagen|Tristesse|Tristeza
 Lunch|Обед|Обід|Almuerzo|Mittagessen|Déjeuner|Almoço
 Main plan|Главный план|Головний план|Plan principal|Hauptplan|Plan principal|Plano principal
 Manga|Манга|Манґа|Manga|Manga|Manga|Mangá
@@ -239,7 +239,7 @@ Meals and hydration|Еда и вода|Їжа та вода|Comidas e hidrataci�
 Measurements|Замеры|Заміри|Medidas|Maße|Mesures|Medidas
 Medium|Средние|Середні|Medio|Mittel|Moyen|Médio
 Medium lined|Широкая линейка|Широка лінійка|Rayado ancho|Breit liniert|Ligné large|Pautado largo
-Meeting notes|Заметки встречи|Нотатки зустрічі|Notas de reunión|Besprechungsnotizen|Notes de réunion|Notas de reunião
+Meeting notes|Заметки о встрече|Нотатки про зустріч|Notas de reunión|Besprechungsnotizen|Notes de réunion|Notas de reunião
 Memories|Воспоминания|Спогади|Recuerdos|Erinnerungen|Souvenirs|Memórias
 Milestones|Этапы|Етапи|Hitos|Meilensteine|Jalons|Marcos
 Monday|Понедельник|Понеділок|Lunes|Montag|Lundi|Segunda
@@ -254,7 +254,7 @@ Mood of the day|Настроение дня|Настрій дня|Ánimo del dí
 Mood of the week|Настроение недели|Настрій тижня|Ánimo de la semana|Stimmung der Woche|Humeur de la semaine|Humor da semana
 Mood tracker|Трекер настроения|Трекер настрою|Registro de ánimo|Stimmungstracker|Suivi d’humeur|Registro de humor
 More|Ещё|Ще|Más|Mehr|Plus|Mais
-Morning routine|Утренние дела|Ранкова рутина|Rutina de mañana|Morgenroutine|Routine du matin|Rotina da manhã
+Morning routine|Утренние дела|Ранкові справи|Rutina de mañana|Morgenroutine|Routine du matin|Rotina da manhã
 Motivation|Мотивация|Мотивація|Motivación|Motivation|Motivation|Motivação
 Move back|Сдвинуть назад|Посунути назад|Mover atrás|Nach vorn schieben|Reculer|Mover para trás
 Move forward|Сдвинуть вперёд|Посунути вперед|Mover adelante|Nach hinten schieben|Avancer|Mover para a frente
@@ -264,13 +264,13 @@ Moved to {x}|Перенесено на {x}|Перенесено на {x}|Pasado 
 Movie|Фильм|Фільм|Película|Film|Film|Filme
 Movie review|Отзыв о фильме|Відгук про фільм|Reseña de película|Filmkritik|Avis de film|Resenha de filme
 Movie title|Название фильма|Назва фільму|Título de la película|Filmtitel|Titre du film|Título do filme
-Movie watchlist|Фильмы к просмотру|Фільми до перегляду|Películas por ver|Filmliste|Films à voir|Filmes para ver
+Movie watchlist|Хочу посмотреть|Хочу подивитися|Películas por ver|Filmliste|Films à voir|Filmes para ver
 Must have|Обязательно|Обов’язково|Imprescindible|Muss ich haben|Indispensable|Indispensável
 My fitness goals 1|Мои фитнес-цели 1|Мої фітнес-цілі 1|Mis metas de fitness 1|Meine Fitnessziele 1|Mes objectifs fitness 1|Minhas metas de fitness 1
 My fitness goals 2|Мои фитнес-цели 2|Мої фітнес-цілі 2|Mis metas de fitness 2|Meine Fitnessziele 2|Mes objectifs fitness 2|Minhas metas de fitness 2
 My library|Моя библиотека|Моя бібліотека|Mi biblioteca|Meine Bibliothek|Ma bibliothèque|Minha biblioteca
 My mood rating for the month|Моё настроение за месяц|Мій настрій за місяць|Mi ánimo del mes|Meine Stimmung im Monat|Mon humeur du mois|Meu humor no mês
-Name|Имя или название|Ім’я або назва|Nombre|Name|Nom|Nome
+Name|Название|Назва|Nombre|Name|Nom|Nome
 Name of this colour|Название этого цвета|Назва цього кольору|Nombre de este color|Name dieser Farbe|Nom de cette couleur|Nome desta cor
 New book|Новая книга|Нова книга|Libro nuevo|Neues Buch|Nouveau livre|Novo livro
 New entry|Новая запись|Новий запис|Nueva entrada|Neuer Eintrag|Nouvelle fiche|Novo registro
@@ -283,7 +283,7 @@ No copy downloaded yet.|Копия ещё не скачана.|Копію ще �
 No such page.|Такой страницы нет.|Такої сторінки немає.|No existe esa página.|Diese Seite gibt es nicht.|Cette page n’existe pas.|Essa página não existe.
 Not important, but urgent|Не важно, но срочно|Не важливо, але терміново|No importante, pero urgente|Nicht wichtig, aber dringend|Pas important, mais urgent|Não importante, mas urgente
 Not important, not urgent|Не важно и не срочно|Не важливо й не терміново|Ni importante ni urgente|Weder wichtig noch dringend|Ni important ni urgent|Nem importante nem urgente
-Not saved: this browser blocks storage. Download a copy before you leave.|Не сохранено: браузер запрещает хранение. Скачайте копию перед уходом.|Не збережено: браузер забороняє зберігання. Завантажте копію перед виходом.|Sin guardar: este navegador bloquea el almacenamiento. Descarga una copia antes de salir.|Nicht gespeichert: Dieser Browser blockiert den Speicher. Lade vorher eine Kopie herunter.|Non enregistré : ce navigateur bloque le stockage. Téléchargez une copie avant de partir.|Não salvo: este navegador bloqueia o armazenamento. Baixe uma cópia antes de sair.
+Not saved: this browser blocks storage. Download a copy before you leave.|Не сохранено: браузер запрещает хранение. Скачайте копию, прежде чем закрыть страницу.|Не збережено: браузер забороняє зберігання. Завантажте копію, перш ніж закрити сторінку.|Sin guardar: este navegador bloquea el almacenamiento. Descarga una copia antes de salir.|Nicht gespeichert: Dieser Browser blockiert den Speicher. Lade vorher eine Kopie herunter.|Non enregistré : ce navigateur bloque le stockage. Téléchargez une copie avant de partir.|Não salvo: este navegador bloqueia o armazenamento. Baixe uma cópia antes de sair.
 Notebook|Блокнот|Блокнот|Cuaderno|Notizbuch|Carnet|Caderno
 Notes|Заметки|Нотатки|Notas|Notizen|Notes|Notas
 Nothing found.|Ничего не найдено.|Нічого не знайдено.|No se encontró nada.|Nichts gefunden.|Rien trouvé.|Nada encontrado.
@@ -298,7 +298,7 @@ Open review|Открыть отзыв|Відкрити відгук|Abrir reseñ
 Open sections|Открыть разделы|Відкрити розділи|Abrir secciones|Bereiche öffnen|Ouvrir les sections|Abrir seções
 Open today’s page|Открыть сегодняшний день|Відкрити сьогоднішній день|Abrir la página de hoy|Heutige Seite öffnen|Ouvrir la page du jour|Abrir a página de hoje
 Open {x}|Открыть {x}|Відкрити {x}|Abrir {x}|{x} öffnen|Ouvrir {x}|Abrir {x}
-Other routine|Другие дела|Інша рутина|Otra rutina|Andere Routine|Autre routine|Outra rotina
+Other routine|Другие дела|Інші справи|Otra rutina|Andere Routine|Autre routine|Outra rotina
 Ovulation|Овуляция|Овуляція|Ovulación|Eisprung|Ovulation|Ovulação
 Pace|Темп|Темп|Ritmo|Tempo|Allure|Ritmo
 Packing checklist|Что взять с собой|Що взяти з собою|Lista de equipaje|Packliste|Liste de bagages|Lista da mala
@@ -310,10 +310,10 @@ Pages|Страниц|Сторінок|Páginas|Seiten|Pages|Páginas
 Paint with {x}|Отмечать: {x}|Позначати: {x}|Pintar con {x}|Mit {x} ausmalen|Colorier avec {x}|Pintar com {x}
 Paper|Бумага|Папір|Papel|Papier|Papier|Papel
 Papers and lists|Бумага и списки|Папір і списки|Papeles y listas|Papiere und Listen|Papiers et listes|Papéis e listas
-Pen|Перо|Перо|Pluma|Stift|Stylo|Caneta
-Pen colour|Цвет пера|Колір пера|Color de la pluma|Stiftfarbe|Couleur du stylo|Cor da caneta
-In love|Влюблённость|Закоханість|Con amor|Verliebt|Amoureux|Apaixonado
-Calm|Спокойствие|Спокій|En calma|Ruhig|Calme|Calmo
+Pen|Ручка|Ручка|Pluma|Stift|Stylo|Caneta
+Pen colour|Цвет ручки|Колір ручки|Color de la pluma|Stiftfarbe|Couleur du stylo|Cor da caneta
+In love|Влюблённость|Закоханість|Con amor|Verliebt|Amour|Amor
+Calm|Спокойствие|Спокій|En calma|Ruhig|Calme|Calma
 Tired|Усталость|Втома|Con sueño|Müde|Fatigue|Cansaço
 Anxious|Тревога|Тривога|Con ansiedad|Ängstlich|Anxiété|Ansiedade
 Angry|Злость|Злість|Con enfado|Wütend|Colère|Raiva
@@ -321,7 +321,7 @@ Emoji|Эмодзи|Емодзі|Emoji|Emoji|Emoji|Emoji
 Period|Месячные|Місячні|Menstruación|Periode|Règles|Menstruação
 Period tracker|Трекер цикла|Трекер циклу|Registro menstrual|Zyklustracker|Suivi des règles|Registro menstrual
 Personal|Личное|Особисте|Personal|Persönlich|Personnel|Pessoal
-Personal growth|Личный рост|Особистий розвиток|Crecimiento personal|Persönliches Wachstum|Développement personnel|Crescimento pessoal
+Personal growth|Личное развитие|Особистий розвиток|Crecimiento personal|Persönliches Wachstum|Développement personnel|Crescimento pessoal
 Phone or email|Телефон или почта|Телефон або пошта|Teléfono o correo|Telefon oder E-Mail|Téléphone ou e-mail|Telefone ou e-mail
 Photo|Фото|Фото|Foto|Foto|Photo|Foto
 Photo removed|Фото убрано|Фото прибрано|Foto quitada|Foto entfernt|Photo retirée|Foto removida
@@ -351,7 +351,7 @@ Recipe|Рецепт|Рецепт|Receta|Rezept|Recette|Receita
 Recipe card|Карточка рецепта|Картка рецепта|Ficha de receta|Rezeptkarte|Fiche recette|Ficha de receita
 Recipe type|Тип блюда|Тип страви|Tipo de receta|Rezeptart|Type de recette|Tipo de receita
 Red|Красный|Червоний|Rojo|Rot|Rouge|Vermelho
-Redo|Вернуть|Повернути|Rehacer|Wiederholen|Rétablir|Refazer
+Redo|Повторить|Повторити|Rehacer|Wiederholen|Rétablir|Refazer
 Relationships|Отношения|Стосунки|Relaciones|Beziehungen|Relations|Relacionamentos
 Remove photo|Убрать фото|Прибрати фото|Quitar foto|Foto entfernen|Retirer la photo|Remover foto
 Replace|Заменить|Замінити|Reemplazar|Ersetzen|Remplacer|Substituir
@@ -362,8 +362,8 @@ Review|Отзыв|Відгук|Reseña|Rezension|Avis|Resenha
 review|итоги|підсумки|resumen|Rückblick|bilan|balanço
 Reward|Награда|Нагорода|Recompensa|Belohnung|Récompense|Recompensa
 Right lined|Линейка справа|Лінійка праворуч|Rayado derecho|Rechts liniert|Ligné à droite|Pauta à direita
-Routine|Рутина|Рутина|Rutina|Routine|Routine|Rotina
-Routine planner|План рутины|План рутини|Plan de rutinas|Routinenplaner|Planning de routines|Planner de rotinas
+Routine|Распорядок|Розпорядок|Rutina|Routine|Routine|Rotina
+Routine planner|Распорядок дня|Розпорядок дня|Plan de rutinas|Routinenplaner|Planning de routines|Planner de rotinas
 Row deleted|Строка удалена|Рядок видалено|Fila eliminada|Zeile gelöscht|Ligne supprimée|Linha excluída
 Running tracker|Трекер бега|Трекер бігу|Registro de carrera|Lauftracker|Suivi de course|Registro de corrida
 Saved on this device|Сохранено на этом устройстве|Збережено на цьому пристрої|Guardado en este dispositivo|Auf diesem Gerät gespeichert|Enregistré sur cet appareil|Salvo neste aparelho
@@ -424,11 +424,11 @@ The hardest thing|Самое трудное|Найважче|Lo más difícil|Da
 The photo was not saved. Storage may be full.|Фото не сохранено. Возможно, нет места.|Фото не збережено. Можливо, бракує місця.|La foto no se guardó. Quizá no hay espacio.|Das Foto wurde nicht gespeichert. Vielleicht ist der Speicher voll.|La photo n’a pas été enregistrée. L’espace est peut-être plein.|A foto não foi salva. Talvez falte espaço.
 They are kept only in this browser on this device. Clearing browser data removes them, so download a copy now and then. Open the copy on another device to move everything there.|Они хранятся только в этом браузере на этом устройстве. Очистка данных браузера их удалит, поэтому иногда скачивайте копию. Чтобы перенести всё на другое устройство, откройте копию там.|Вони зберігаються лише в цьому браузері на цьому пристрої. Очищення даних браузера їх видалить, тож інколи завантажуйте копію. Щоб перенести все на інший пристрій, відкрийте копію там.|Se guardan solo en este navegador y dispositivo. Borrar los datos del navegador los elimina, así que descarga una copia de vez en cuando. Abre la copia en otro dispositivo para llevarlo todo allí.|Sie liegen nur in diesem Browser auf diesem Gerät. Beim Löschen der Browserdaten gehen sie verloren, also lade ab und zu eine Kopie herunter. Öffne die Kopie auf einem anderen Gerät, um alles dorthin zu übertragen.|Elles restent uniquement dans ce navigateur, sur cet appareil. Effacer les données du navigateur les supprime : téléchargez une copie de temps en temps. Ouvrez la copie sur un autre appareil pour tout y transférer.|Eles ficam só neste navegador, neste aparelho. Limpar os dados do navegador apaga tudo, então baixe uma cópia de vez em quando. Abra a cópia em outro aparelho para levar tudo para lá.
 This file is not a copy of this planner.|Этот файл не является копией планера.|Цей файл не є копією планера.|Este archivo no es una copia de este planner.|Diese Datei ist keine Kopie dieses Planers.|Ce fichier n’est pas une copie de ce planner.|Este arquivo não é uma cópia deste planner.
-This month was|Этот месяц был|Цей місяць був|Este mes fue|Dieser Monat war|Ce mois a été|Este mês foi
+This month was|Каким был этот месяц|Яким був цей місяць|Este mes fue|Dieser Monat war|Ce mois a été|Este mês foi
 This page did not open. Your entries are safe. Try another page or reload.|Страница не открылась. Ваши записи целы. Откройте другую страницу или обновите эту.|Сторінка не відкрилася. Ваші записи цілі. Відкрийте іншу сторінку або оновіть цю.|Esta página no se abrió. Tus notas están a salvo. Prueba otra página o recarga.|Diese Seite ließ sich nicht öffnen. Deine Einträge sind sicher. Öffne eine andere Seite oder lade neu.|Cette page ne s’est pas ouverte. Vos notes sont intactes. Essayez une autre page ou rechargez.|Esta página não abriu. Seus registros estão seguros. Tente outra página ou recarregue.
 This picture format did not open. Try a JPG or PNG.|Такой формат картинки не открылся. Попробуйте JPG или PNG.|Такий формат зображення не відкрився. Спробуйте JPG або PNG.|Este formato de imagen no se abrió. Prueba con JPG o PNG.|Dieses Bildformat ließ sich nicht öffnen. Versuche JPG oder PNG.|Ce format d’image ne s’ouvre pas. Essayez un JPG ou un PNG.|Este formato de imagem não abriu. Tente JPG ou PNG.
-This week was|Эта неделя была|Цей тиждень був|Esta semana fue|Diese Woche war|Cette semaine a été|Esta semana foi
-This year was|Этот год был|Цей рік був|Este año fue|Dieses Jahr war|Cette année a été|Este ano foi
+This week was|Какой была эта неделя|Яким був цей тиждень|Esta semana fue|Diese Woche war|Cette semaine a été|Esta semana foi
+This year was|Каким был этот год|Яким був цей рік|Este año fue|Dieses Jahr war|Cette année a été|Este ano foi
 Thoughts|Мысли|Думки|Pensamientos|Gedanken|Pensées|Pensamentos
 Time|Время|Час|Hora|Zeit|Heure|Hora
 Time spent|Потрачено времени|Витрачено часу|Tiempo dedicado|Zeitaufwand|Temps passé|Tempo gasto
@@ -444,10 +444,10 @@ Today’s notes|Заметки дня|Нотатки дня|Notas de hoy|Notizen
 Topics|Темы|Теми|Temas|Themen|Sujets|Tópicos
 Topics to study|Что изучить|Що вивчити|Temas de estudio|Lernthemen|Sujets à étudier|Tópicos para estudar
 Total|Всего|Разом|Total|Summe|Total|Total
-Transformation photos|Фото преображения|Фото перетворення|Fotos de cambio|Verwandlungsfotos|Photos de transformation|Fotos da transformação
+Transformation photos|Фото «до» и «после»|Фото «до» і «після»|Fotos del cambio|Vorher-nachher-Fotos|Photos avant / après|Fotos antes e depois
 Travel memories|Воспоминания о поездках|Спогади про подорожі|Recuerdos de viaje|Reiseerinnerungen|Souvenirs de voyage|Memórias de viagem
 Travel planner|План поездки|План подорожі|Plan de viaje|Reiseplaner|Carnet de voyage|Plano de viagem
-Travel reminders|Не забыть в поездке|Не забути в подорожі|Recordatorios de viaje|Reiseerinnerer|Rappels de voyage|Lembretes de viagem
+Travel reminders|Не забыть в поездке|Не забути в подорожі|Recordatorios de viaje|Nicht vergessen|Rappels de voyage|Lembretes de viagem
 Type|Тип|Тип|Tipo|Art|Type|Tipo
 Undo|Отменить|Скасувати|Deshacer|Rückgängig|Annuler|Desfazer
 Untitled|Без названия|Без назви|Sin título|Ohne Titel|Sans titre|Sem título
@@ -462,7 +462,7 @@ Week starts on|Начало недели|Початок тижня|La semana emp
 Weekly plan|План на неделю|План на тиждень|Plan semanal|Wochenplan|Plan de la semaine|Plano da semana
 Weekly review|Итоги недели|Підсумки тижня|Resumen de la semana|Wochenrückblick|Bilan de la semaine|Balanço da semana
 Weight|Вес|Вага|Peso|Gewicht|Poids|Peso
-What I learned|Чему учит этот опыт|Чого вчить цей досвід|Qué aprendí|Was ich gelernt habe|Ce que j’ai appris|O que aprendi
+What I learned|Чему это научило|Чого це навчило|Qué aprendí|Was ich gelernt habe|Ce que j’ai appris|O que aprendi
 What can I improve|Что можно улучшить|Що можна покращити|Qué puedo mejorar|Was kann ich verbessern|Ce que je peux améliorer|O que posso melhorar
 What did not go well|Что не получилось|Що не вдалося|Qué no salió bien|Was nicht gut lief|Ce qui n’a pas marché|O que não deu certo
 What do you want to do today?|Что хотите сделать сегодня?|Що хочете зробити сьогодні?|¿Qué quieres hacer hoy?|Was möchtest du heute tun?|Que voulez-vous faire aujourd’hui ?|O que você quer fazer hoje?
@@ -549,4 +549,9 @@ The browser blocked the Google window. Allow pop-ups for this site and try again
 This address is not allowed yet. Add it in Firebase: Authentication, Settings, Authorized domains.|Этот адрес ещё не разрешён. Добавьте его в Firebase: Authentication, Settings, Authorized domains.|Цю адресу ще не дозволено. Додайте її у Firebase: Authentication, Settings, Authorized domains.|Esta dirección aún no está permitida. Añádela en Firebase: Authentication, Settings, Authorized domains.|Diese Adresse ist noch nicht erlaubt. Füge sie in Firebase hinzu: Authentication, Settings, Authorized domains.|Cette adresse n’est pas encore autorisée. Ajoutez-la dans Firebase : Authentication, Settings, Authorized domains.|Este endereço ainda não é permitido. Adicione-o no Firebase: Authentication, Settings, Authorized domains.
 Google sign-in did not work. Try again.|Войти через Google не получилось. Попробуйте ещё раз.|Увійти через Google не вдалося. Спробуйте ще раз.|No se pudo entrar con Google. Prueba otra vez.|Die Google-Anmeldung hat nicht geklappt. Versuche es erneut.|La connexion Google a échoué. Réessayez.|O login com o Google não funcionou. Tente de novo.
 Download the entries from before signing in|Скачать записи, какими они были до входа|Завантажити записи, якими вони були до входу|Descargar las notas de antes de entrar|Einträge von vor der Anmeldung herunterladen|Télécharger les notes d’avant la connexion|Baixar os registros de antes do login
+Spent on|На что|На що|En qué|Wofür|Pour quoi|Em quê
+Contact name|Имя|Ім’я|Nombre|Name|Nom|Nome
+Section name|Название раздела|Назва розділу|Nombre de la sección|Name des Bereichs|Nom de la section|Nome da seção
+Directions|Приготовление|Приготування|Preparación|Zubereitung|Préparation|Modo de preparo
+Saved|Сохранено|Збережено|Guardado|Gespeichert|Enregistré|Salvo
 `.trim().split("\n").map(r => r.split("|"));

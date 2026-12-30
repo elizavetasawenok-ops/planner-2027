@@ -59,7 +59,7 @@ function set(k, v) {
   blank(v) ? mem.delete(k) : mem.set(k, v);
   dirty.add(k); status('Saving…'); clearTimeout(timer); timer = setTimeout(flush, 200);
 }
-const status = (t, bad) => { const s = $('#save'); s.textContent = T(t); s.style.color = bad ? 'var(--accent)' : ''; };
+const status = (t, bad) => { const s = $('#save'); s.textContent = T(t); s.dataset.s = T(/…$/.test(t) ? t : 'Saved'); s.classList.toggle('full', !!bad || /[.:]/.test(t)); s.style.color = bad ? 'var(--accent)' : ''; };
 const saved = () => idb ? status(...(sync ? sync.line() : ['Saved on this device'])) : status('Not saved: this browser blocks storage. Download a copy before you leave.', true);
 function flush() {
   clearTimeout(timer);
@@ -540,7 +540,7 @@ const PG = {
   'movie-watchlist': { t: ['Movie', 'watchlist'], p: b => tb(b, [['t', 'Movie title', 'text', 'big'], ['a', 'Genre']], { check: 1, min: 14 }) },
   'movie-review': { t: ['Movie', 'review'], e: 'movie', k: 't', s: 'g', p: rev([['t', 'Title'], ['g', 'Genre'], ['l', 'Language'], ['s', 'Start', 'date'], ['f', 'Finish', 'date']], ['Series', 'Movie']) },
   'travel-planner': { t: ['Travel', 'planner'], e: 'trip', k: 'to', s: 'dates', p: b => h('div', { class: 'g' }, fields('w12', b, [['to', 'Destination'], ['dates', 'Dates'], ['tz', 'Time zone'], ['dep', 'Departure'], ['con', 'Connecting flight'], ['fr', 'From'], ['tt', 'To']]), todo('w4', 'Travel reminders', b + 'rem', { min: 6 }), todo('w4', 'Places to visit', b + 'see', { min: 6 }), todo('w4 full', 'Packing checklist', b + 'pack', { min: 6 }),
-    box('w12', 'Day by day', table(b + 'plan', [['d', 'Day', 'date'], ['h', 'Time', 'time'], ['p', 'Place or activity', 'text', 'big'], ['c', 'Price', 'number'], ['n', 'Notes', 'text', 'big']])), fields('w6', b, [['n1', 'Name'], ['a1', 'Address'], ['i1', 'Check-in', 'date'], ['o1', 'Check-out', 'date'], ['n2', 'Name'], ['a2', 'Address'], ['i2', 'Check-in', 'date'], ['o2', 'Check-out', 'date']], 'Accommodation'), money(b), box('w6', 'Important contacts', table(b + 'who', [['n', 'Name'], ['p', 'Phone or email']], { min: 4 })), text('w6', 'Notes', b + 'notes', 6)) },
+    box('w12', 'Day by day', table(b + 'plan', [['d', 'Day', 'date'], ['h', 'Time', 'time'], ['p', 'Place or activity', 'text', 'big'], ['c', 'Price', 'number'], ['n', 'Notes', 'text', 'big']])), fields('w6', b, [['n1', 'Name'], ['a1', 'Address'], ['i1', 'Check-in', 'date'], ['o1', 'Check-out', 'date'], ['n2', 'Name'], ['a2', 'Address'], ['i2', 'Check-in', 'date'], ['o2', 'Check-out', 'date']], 'Accommodation'), money(b), box('w6', 'Important contacts', table(b + 'who', [['n', 'Contact name'], ['p', 'Phone or email']], { min: 4 })), text('w6', 'Notes', b + 'notes', 6)) },
   'travel-memories': { t: ['Travel', 'memories'], e: 'place', k: 'pl', p: b => h('div', { class: 'g' }, fields('w12', b, [['pl', 'Place'], ['d', 'When', 'date']]), h('div', { class: 'w12' }, gallery(b + 'pics', [['t', 'Caption']], { board: 1 })), text('w12', 'Memories', b + 'notes', 7)) },
   'sleep-tracker': { t: ['Sleep', 'tracker'], sc: 'month', p: (b, m) => sleepTracker(m) },
   'mood-tracker': { t: ['Mood', 'tracker'], p: () => yearTracker('mood') },
@@ -551,14 +551,14 @@ const PG = {
   'fitness-goals': { t: ['Fitness', 'goals'], e: 'goal', k: 'nm', s: 'du', p: b => h('div', { class: 'g' }, fields('w12', b, [['nm', 'Name'], ['s', 'Start date', 'date'], ['f', 'End date', 'date'], ['du', 'Duration'], ['w1', 'Start weight', 'number'], ['w2', 'Goal weight', 'number'], ['w3', 'Final weight', 'number'], ['b1', 'Start BMI', 'number'], ['b2', 'Goal BMI', 'number'], ['b3', 'Final BMI', 'number']]), todo('w3', 'My fitness goals 1', b + 'g1', { min: 7 }), todo('w3', 'My fitness goals 2', b + 'g2', { min: 7 }), box('w3 half', 'Before picture', photo(b + 'p1', 'Before')), box('w3 half', 'After picture', photo(b + 'p2', 'After')),
     box('w12', 'Measurements', table(b + 'm', [['d', 'Date', 'date'], ['w', 'Weight', 'number'], ['b', 'Bust', 'number'], ['t', 'Waist', 'number'], ['h', 'Hips', 'number'], ['i', 'BMI', 'number']])), text('w12', 'Notes', b + 'notes', 6)) },
   'transformation-photos': { t: ['Transformation', 'photos'], p: b => gallery(b + 'items', [['d', 'Date', 'date'], ['w', 'Weight', 'number']], { add: 'Add a photo', cw: 230 }) },
-  'running-tracker': { t: ['Running', 'tracker'], p: b => tb(b, [['d', 'Date', 'date'], ['k', 'Distance', 'number'], ['t', 'Time'], ['r', 'Rest time'], ['h', 'Heart rate', 'number'], ['p', 'Pace']], { min: 12 }) },
-  'workout-log': { t: ['Workout', 'log'], p: b => tb(b, [['d', 'Date', 'date'], ['a', 'Activity', 'text', 'big'], ['c', 'Calories', 'number'], ['t', 'Time'], ['s', 'Sets', 'number'], ['r', 'Reps', 'number'], ['w', 'Weight', 'number'], ['k', 'Distance', 'number']], { min: 12, tight: 100 }) },
+  'running-tracker': { t: ['Running', 'tracker'], p: b => tb(b, [['d', 'Date', 'date'], ['k', 'Distance', 'number'], ['t', 'Duration'], ['r', 'Rest time'], ['h', 'Heart rate', 'number'], ['p', 'Pace']], { min: 12 }) },
+  'workout-log': { t: ['Workout', 'log'], p: b => tb(b, [['d', 'Date', 'date'], ['a', 'Activity', 'text', 'big'], ['c', 'Calories', 'number'], ['t', 'Duration'], ['s', 'Sets', 'number'], ['r', 'Reps', 'number'], ['w', 'Weight', 'number'], ['k', 'Distance', 'number']], { min: 12, tight: 100 }) },
   'daily-fitness': { t: ['Daily', 'fitness'], e: 'workout', k: 'd', s: 'focus', p: b => h('div', { class: 'g' }, fields('w12', b, [['d', 'Date', 'date'], ['focus', 'Workout'], ['st', 'Steps', 'number'], ['di', 'Distance', 'number'], ['ca', 'Calories', 'number']]), todo('w6', 'Today’s goals', b + 'g', { min: 5 }), todo('w6', 'Exercise focus', b + 'f', { min: 5 }),
     box('w12', 'Exercises: weight and reps', table(b + 'x', [['n', 'Exercise', 'text', 'big'], ...[1, 2, 3, 4].flatMap(i => [['w' + i, TF('Set {i} wt.', { i }), 'number'], ['r' + i, TF('Set {i} reps', { i }), 'number']])], { tight: 84 })), box('w6', 'Meals and hydration', [['mb', 'Breakfast'], ['ml', 'Lunch'], ['md', 'Dinner'], ['ms', 'Snacks']].map(f => field(b, f)), h('div', { class: 'in' }, rateWater(b + 'wt', 14))), box('w6', 'Progress and intensity', h('div', { class: 'in' }, rate(b + 'int', 'Intensity', 'dot', 5)), area(b + 'pr', 'Progress', '', 5))) },
   'water-tracker': { t: ['Water', 'tracker'], sc: 'month', p: (b, m) => slideTracker(m, 'water', ['1', '5', '10', '15', '20'], (v, n) => n ? TF('Average {v} glasses, days filled in: {n}', { v: v.toFixed(1), n }) : v) },
   'vitamins': { t: ['Vitamins', 'and supplements'], sc: 'week', shared: 1, p: (b, w) => h('div', { class: 'g' }, box('w12', 'Vitamins', weekGrid(b + 'v', w, 'Vitamins', [['ds', 'Dosage'], ['tm', 'Time']], { min: 6 })), box('w12', 'Supplements', weekGrid(b + 's', w, 'Supplements', [['ds', 'Dosage'], ['tm', 'Time']], { min: 6 }))) },
   'fitness-review': { t: ['Fitness', 'review'], sc: 'month', p: b => h('div', { class: 'g' }, ['Achievements', 'Challenges', 'How can I improve it', 'Goals in progress', 'Highlights', 'How do I feel now', 'What went well', 'What did not go well'].map((t, i) => text('w3', t, b + 'q' + i, 7)), text('w12', 'Notes', b + 'notes', 7)) },
-  'recipe-card': { t: ['Recipe', 'card'], e: 'recipe', k: 't', s: 'ty', p: b => h('div', { class: 'g' }, h('div', { class: 'col w4' }, h('div', { class: 'b' }, photo(b + 'ph', 'Photo', '4/3'))), h('div', { class: 'col w8' }, fields('grow', b, [['t', 'Recipe'], ['ty', 'Recipe type'], ['sv', 'Serves', 'number'], ['ct', 'Cooking time'], ['ca', 'Calories', 'number'], ['df', 'Difficulty'], ['r', 'Rating', 'star']])), todo('w5 full', 'Ingredients', b + 'ing', { min: 10 }), text('w7', 'Instruction', b + 'how', 12)) },
+  'recipe-card': { t: ['Recipe', 'card'], e: 'recipe', k: 't', s: 'ty', p: b => h('div', { class: 'g' }, h('div', { class: 'col w4' }, h('div', { class: 'b' }, photo(b + 'ph', 'Photo', '4/3'))), h('div', { class: 'col w8' }, fields('grow', b, [['t', 'Recipe'], ['ty', 'Recipe type'], ['sv', 'Serves', 'number'], ['ct', 'Cooking time'], ['ca', 'Calories', 'number'], ['df', 'Difficulty'], ['r', 'Rating', 'star']])), todo('w5 full', 'Ingredients', b + 'ing', { min: 10 }), text('w7', 'Directions', b + 'how', 12)) },
 
   'priority-matrix': { t: ['Priority', 'matrix'], sc: 'week', p: b => h('div', { class: 'g' }, ['Important and urgent', 'Important, not urgent', 'Not important, but urgent', 'Not important, not urgent'].map((t, i) => todo('w6', t, b + 'q' + i, { min: 7 }))) },
   'long-term-goals': { t: ['Long term', 'goals'], p: b => h('div', { class: 'g' }, ['6 months', '1 year', '2 years', '5 years', '7 years', '10 years'].map((t, i) => box('w6', t, h('div', { class: 'g', style: 'gap:0;flex:1' }, h('div', { class: 'w6', style: 'border-right:1px solid var(--hair)' }, h('p', { class: 'empty', style: 'padding-bottom:0' }, 'Goal'), area(b + 'g' + i, T(t) + ', ' + T('Goal'), '', 5)), h('div', { class: 'w6' }, h('p', { class: 'empty', style: 'padding-bottom:0' }, 'Action'), area(b + 'a' + i, T(t) + ', ' + T('Action'), '', 5)))))) },
@@ -577,13 +577,13 @@ const PG = {
   'vision-board': { t: ['Yearly', 'vision board'], p: b => gallery(b + 'items', [['t', 'Write something']], { board: 1 }) },
   'important-dates': { t: ['Important', 'dates'], p: b => [h('p', { class: 'quiet', style: 'margin-bottom:14px' }, 'Add the day and what it is. It will show in the month, week and day.'), h('div', { class: 'g' }, MON.map((m, i) => todo('w3', m, b + 'm' + (i + 1), { min: 5, plain: 1, num: mdays(i) })))] },
   'letter': { t: ['Letter', 'to myself'], p: b => h('div', { class: 'g' }, text('w12', null, b + 'text', 20, 'wide')) },
-  ...Object.fromEntries([1, 2, 3, 4].map(n => ['section' + 'abcd'[n - 1], { t: ['Custom section', ''], sec: n, p: b => h('div', { class: 'g' }, h('div', { class: 'col w5 full' }, box('', 'Name', h('div', { class: 'f' }, line(b + 'name', 'Name', 'Give this section a name'))), text('', 'Description', b + 'de', 6), text('grow', 'Notes', b + 'notes', 10)), inkBox('w7', 'Free page', b + 'ink')) }]))
+  ...Object.fromEntries([1, 2, 3, 4].map(n => ['section' + 'abcd'[n - 1], { t: ['Custom section', ''], sec: n, p: b => h('div', { class: 'g' }, h('div', { class: 'col w5 full' }, box('', 'Section name', h('div', { class: 'f' }, line(b + 'name', 'Section name', 'Give this section a name'))), text('', 'Description', b + 'de', 6), text('grow', 'Notes', b + 'notes', 10)), inkBox('w7', 'Free page', b + 'ink')) }]))
 };
 const tb = (b, cols, o) => h('div', { class: 'g' }, box('w12', null, table(b + 'rows', cols, o)));
 function rateWater(k, n) { const bs = [...Array(n)].map((_, i) => h('button', { 'aria-label': TF('Glasses of water: {n}', { n: i + 1 }), svg: GL, onclick() { set(k, +get(k, 0) === i + 1 ? i : i + 1); p(); } })), p = () => bs.forEach((b, i) => b.classList.toggle('on', i < +get(k, 0))); p(); return h('div', { class: 'glass' }, bs); }
 function money(b) {
   const sum = h('b'), k = b + 'cost', calc = () => { const n = arr(get(k)).reduce((a, r) => a + (parseFloat(r.c) || 0), 0); sum.textContent = n ? T('Total') + ' ' + n.toLocaleString(LOC, { maximumFractionDigits: 2 }) : ''; };
-  calc(); return box('w6', 'Spending', table(k, [['d', 'Date', 'date'], ['t', 'Item'], ['c', 'Amount', 'number']], { change: calc }), h('p', { class: 'empty' }, sum));
+  calc(); return box('w6', 'Spending', table(k, [['d', 'Date', 'date'], ['t', 'Spent on'], ['c', 'Amount', 'number']], { change: calc }), h('p', { class: 'empty' }, sum));
 }
 /* a library keeps [{id, rev}]: the book itself lives in its review, so both places always show the same.
    A book that was never opened (or whose review was deleted) keeps its fields in the card: {id, ph, t, a, r} */
@@ -725,12 +725,19 @@ function picker(root, i) {
   go(); q.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); d.close(); } };
   d.replaceChildren(h('div', { style: 'display:flex;align-items:center;justify-content:space-between;margin-bottom:8px' }, h('h2', { style: 'margin:0;font:400 calc(36px*var(--hk))/1.2 var(--hf)' }, 'Add a page'), h('button', { class: 'ib', 'aria-label': 'Close', svg: ico('x'), onclick: () => d.close() })), q, out); d.showModal(); d.scrollTop = 0;
 }
+// the same page one day, week or month earlier (d = -1) or later (d = 1); '' at the ends of the year and for pages without dates
+function near(root, d) {
+  const [id, a] = parse(root); if (id === 'day') { const t = add(from(a), d); return t >= FIRST && t <= LAST ? 'day-' + iso(t) : ''; }
+  const sc = /^month/.test(id) ? 'month' : /^week/.test(id) ? 'week' : PG[id]?.sc, n = +a + d; return sc && n >= 1 && n <= (sc === 'week' ? WEEKS() : 12) ? `${id}-${n}` : '';
+}
 function pager(r) {
   const lf = $('#leaf'); lf.replaceChildren(); if (!canAdd(r)) return '';
   const [root, g] = split(r), all = stack(root), i = all.indexOf(r), go = (n, label, ic) => all[n] ? A(all[n], { class: 'ib', 'data-dir': n - i, 'aria-label': label, svg: ico(ic) }) : h('span', { class: 'ib', style: 'opacity:.3' , svg: ico(ic) });
-  if (all.length > 1) lf.append(go(i - 1, 'Previous page', 'l'), TF('Page {i} of {n}', { i: i + 1, n: all.length }), go(i + 1, 'Next page', 'r'));
+  if (all.length > 1) lf.append(go(i - 1, 'Previous page', 'l'), h('span', { class: 'pn' }, h('span', { class: 'save-l' }, U(TF('Page {i} of {n}', { i: i + 1, n: all.length }))), h('span', { class: 'gc', 'aria-label': TF('Page {i} of {n}', { i: i + 1, n: all.length }) }, U(`${i + 1} / ${all.length}`))), go(i + 1, 'Next page', 'r'));
+  // the arrows by the plus: first the added pages of this day, week or month, then the next one; back in the same order
+  const was = near(root, -1), will = near(root, 1), on = (n, to, d) => all[n] || !to ? go(n, d < 0 ? 'Previous page' : 'Next page', d < 0 ? 'l' : 'r') : A(d < 0 ? stack(to).pop() : to, { class: 'ib', 'data-dir': d, 'aria-label': d < 0 ? 'Previous' : 'Next', svg: ico(d < 0 ? 'l' : 'r') });
   return h('footer', { class: 'pager' }, all.length > 1 ? h('div', { class: 'row' }, all.map((p, n) => A(p, { class: 'pill' + (n === i ? ' on' : ''), 'data-dir': n - i || null, 'aria-current': n === i ? 'page' : null }, U(`${n + 1}. ${n ? String(get(p + '|t', '')).slice(0, 28) || typeName(String(split(p)[1].t))   : name(root)}`)))) : '',
-    go(i - 1, 'Previous page', 'l'), h('button', { class: 'plus', 'aria-label': 'Add a page after this one', title: 'Add a page after this one', svg: ico('plus'), onclick: () => picker(root, i) }), go(i + 1, 'Next page', 'r'));
+    all.length > 1 || was || will ? on(i - 1, was, -1) : '', h('button', { class: 'plus', 'aria-label': 'Add a page after this one', title: 'Add a page after this one', svg: ico('plus'), onclick: () => picker(root, i) }), all.length > 1 || was || will ? on(i + 1, will, 1) : '');
 }
 
 /* turning a page: the sheet swings around the rings */
@@ -753,7 +760,7 @@ function fly(old, y, dir) {
   const end = () => { box.remove(); if (flying === box) flying = null; }; a.onfinish = end; setTimeout(end, 1500);
 }
 document.addEventListener('click', e => { const a = e.target.closest?.('a[data-dir]'); if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) turn = Math.sign(+a.dataset.dir); });
-const flipTo = d => { const a = $(`#leaf a[data-dir="${d}"]`) || $(`.head a[data-dir="${d}"]`); a?.click(); };
+const flipTo = d => { const a = $(`.pager>a[data-dir="${d}"]`) || $(`.head a[data-dir="${d}"]`); a?.click(); };
 addEventListener('keydown', e => { if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.altKey && !e.ctrlKey && !e.metaKey && !typing() && !$('#search').open) flipTo(e.key === 'ArrowRight' ? 1 : -1); });
 let sw = null;
 $('#paper').addEventListener('touchstart', e => { const t = e.touches[0]; sw = e.touches.length > 1 || e.target.closest('.ink:not(.hand),input,textarea,.scroll,.tools') ? null : [t.clientX, t.clientY, Date.now()]; }, { passive: true });
@@ -939,11 +946,10 @@ function startSync() {
 function speak() { // puts the chosen language on the fixed parts of the page
   setLang(get('set|lang') || guess());
   $('#find').innerHTML = ico('find') + '<span class="save-l"></span>'; $('#tune').innerHTML = ico('tune') + '<span class="save-l"></span>'; $('#find span').textContent = T('Search'); $('#tune span').textContent = T('Colours');
-  $('#find').setAttribute('aria-label', T('Search')); $('#tune').setAttribute('aria-label', T('Colours and settings')); $('#menu').setAttribute('aria-label', T('Open sections'));
+  $('#find').setAttribute('aria-label', T('Search')); $('#tune').setAttribute('aria-label', T('Colours and settings'));
   $('#globe').replaceChildren(h('span', { class: 'gl', svg: ico('globe') }, h('span', { class: 'save-l' }, U(LANGS[lang][0])), h('span', { class: 'gc' }, U(lang.toUpperCase()))), langPick());
   account(); $('#tabs').replaceChildren(); $('#mark').replaceChildren(); if (idb) saved();
 }
-$('#menu').insertAdjacentHTML('beforeend', ico('menu')); $('#menu').onclick = () => document.body.classList.add('nav');
 $('#find').onclick = search; $('#acct').onclick = () => { if (!sync.user) return sync.enter(); panel(); $('#account').scrollIntoView(); };
 $('#tune').onclick = () => $('#panel').hidden ? panel() : shut();
 $('#side').addEventListener('click', e => { if (e.target.closest('a')) document.body.classList.remove('nav'); }); $('#shade').onclick = () => document.body.classList.remove('nav'); $('#search').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
