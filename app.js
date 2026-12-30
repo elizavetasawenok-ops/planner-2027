@@ -469,15 +469,38 @@ function weekPage(n) {
 }
 const hour = i => get('set|h12', H12) ? `${(i + 11) % 12 + 1} ${i < 12 ? 'AM' : 'PM'}` : `${i}:00`;
 const H12 = /h1[12]/.test(new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hourCycle || '');
+const gcal = d => `https://calendar.google.com/calendar/u/0/r/day/${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; // the same links as in the paper planner
+const clock = t => { const [a, m] = t.split(':').map(Number), mm = String(m).padStart(2, 0); return get('set|h12', H12) ? `${(a + 11) % 12 + 1}${m ? ':' + mm : ''} ${a < 12 ? 'AM' : 'PM'}` : `${a}:${mm}`; };
+/* Lines of a day: "s6"..."s23" hold the text, "t6"..."t23" another time for that line, "sx" lines the person added [{id, h, t}] */
+function schedule(d, b) {
+  const el = h('div', { class: 'sch' + (get('set|h12', H12) ? ' h12' : '') }), isTime = t => /^\d\d:\d\d$/.test(t), pad = i => String(i).padStart(2, 0) + ':00'; let near = '08:30';
+  const put = row => { const next = [...el.children].find(x => x !== row && x.dataset.t > row.dataset.t); if (row.parentNode !== el || row.nextSibling !== (next || null)) el.insertBefore(row, next || null); };
+  function mk(time, base, text, onTime, onText, del) {
+    const row = h('div', { class: 'f' }), at = h('button', { class: 'at', title: 'Change the time' }), t = h('textarea', { rows: 1, value: String(text || ''), oninput() { onText(this.value); }, onfocus() { near = row.dataset.t.slice(0, 3) + '30'; } });
+    const show = v => { row.dataset.t = v; at.textContent = clock(v); at.setAttribute('aria-label', T('Change the time') + ': ' + clock(v)); t.setAttribute('aria-label', T('Schedule') + ' ' + clock(v)); };
+    at.onclick = () => {
+      const i = h('input', { type: 'time', class: 'at', 'aria-label': 'Time', value: row.dataset.t }); let done = false;
+      const end = e => { if (done) return; done = true; const v = isTime(i.value) ? i.value : base; i.replaceWith(at); if (v !== row.dataset.t) { onTime(v); show(v); put(row); } if (e.type === 'keydown') t.focus(); };
+      i.onblur = end; i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); end(e); } if (e.key === 'Escape') { i.value = row.dataset.t; end(e); } };
+      at.replaceWith(i); i.focus(); if (matchMedia('(pointer:coarse)').matches) try { i.showPicker(); } catch (e) {}
+    };
+    row.append(at, t); if (del) row.append(xbtn('Delete line', () => del(row))); show(time); return row;
+  }
+  const extra = () => arr(get(b + 'sx')).map(obj).filter(x => x.id && isTime(x.h)), edit = (id, v) => set(b + 'sx', extra().map(x => x.id === id ? { ...x, ...v } : x));
+  const added = x => mk(x.h, x.h, x.t, v => edit(x.id, { h: v }), v => edit(x.id, { t: v }), row => { const was = extra(); set(b + 'sx', was.filter(y => y.id !== x.id)); row.remove(); toast('Line deleted', () => { set(b + 'sx', was); render(); }); });
+  for (let i = 6; i < 24; i++) { const own = get(b + 't' + i); put(mk(isTime(own) ? own : pad(i), pad(i), get(b + 's' + i), v => set(b + 't' + i, v === pad(i) ? '' : v), v => set(b + 's' + i, v))); }
+  extra().forEach(x => put(added(x)));
+  const more = h('button', { class: 'lnk', style: 'padding:0 16px;min-height:44px', onclick() { const x = { id: uid(), h: near, t: '' }, row = added(x); set(b + 'sx', [...extra(), x]); put(row); row.querySelector('button').click(); } }, '+ ' + T('Add a time'));
+  return h('section', { class: 'b w4' }, h('h2', { class: 'withb' }, 'Schedule', h('a', { class: 'ib', target: '_blank', rel: 'noopener', href: gcal(d), title: 'Open this day in Google Calendar', 'aria-label': 'Open this day in Google Calendar', svg: ico('month') })), el, more);
+}
 function dayPage(s) {
   const d = from(s), b = dk(d), wk = Math.min(WEEKS(), Math.max(1, wkOf(d))), nx = add(d, 1), hb = arr(get('home|habits')).filter(r => r.name);
-  const sched = [...Array(18)].map((_, i) => i + 6).map(i => h('label', { class: 'f', style: 'min-height:40px' }, h('span', { style: 'width:52px' }, hour(i)), line(b + 's' + i, T('Schedule') + ' ' + hour(i))));
   const main = list(b + 'todo', { min: 8 }), tom = list(b + 'tomorrow', { min: 3, label: 'For tomorrow' });
   const send = h('button', { class: 'lnk', style: 'padding:0 16px', onclick() { const it = arr(get(b + 'tomorrow')).filter(r => !r.d); if (!it.length) return toast('Nothing to move yet.'); const k = dk(nx) + 'todo', a = arr(get(b + 'tomorrow')), z = arr(get(k)); set(k, [...z, ...it]); set(b + 'tomorrow', a.filter(r => r.d)); tom.refill(); toast(TF('Moved to {x}', { x: short(nx) }), () => { set(k, z); set(b + 'tomorrow', a); tom.refill(); }); } }, TF('Move to {x}', { x: short(nx) }));
-  return [head(`${String(d.getDate()).padStart(2, 0)} ${M3[d.getMonth()]}`, DAYS[d.getDay()], pill('week-' + wk, WN(wk)), pill('month-' + (d.getFullYear() < YEAR ? 1 : d.getFullYear() > YEAR ? 12 : d.getMonth() + 1), 'Monthly planner'), h('a', { class: 'pill', target: '_blank', rel: 'noopener', href: `https://calendar.google.com/calendar/u/0/r/day/${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}` }, 'Google Calendar'), step(d > FIRST && 'day-' + iso(add(d, -1)), d < LAST && 'day-' + iso(nx), 'day')),
+  return [head(`${String(d.getDate()).padStart(2, 0)} ${M3[d.getMonth()]}`, DAYS[d.getDay()], pill('week-' + wk, WN(wk)), pill('month-' + (d.getFullYear() < YEAR ? 1 : d.getFullYear() > YEAR ? 12 : d.getMonth() + 1), 'Monthly planner'), h('a', { class: 'pill', target: '_blank', rel: 'noopener', href: gcal(d), svg: ico('month') }, 'Google Calendar'), step(d > FIRST && 'day-' + iso(add(d, -1)), d < LAST && 'day-' + iso(nx), 'day')),
     d.getFullYear() === YEAR && important(d.getMonth() + 1, d.getDate()).map(t => h('p', { class: 'note' }, U(t))),
     h('div', { class: 'g' }, h('div', { class: 'col w4' }, box('', 'Mood of the day', h('div', { class: 'in' }, moodPick(d)), area(b + 'moodnote', 'About your mood', '', 2)), box('grow', 'To do', h('div', { class: 'li' }, line(b + 'plan', 'Main plan', 'Main plan')), main), box('', 'For tomorrow', tom, send)),
-      box('w4', 'Schedule', sched),
+      schedule(d, b),
       h('div', { class: 'col w4 full' }, box('', 'Meals and hydration', [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner'], ['s', 'Snacks']].map(f => field(b + 'm', f)), h('div', { class: 'in' }, glasses(d))),
         hb.length ? box('', 'Habits', hb.map(r => h('label', { class: 'li' }, tick(r.id, d, r.name), h('span', { style: 'padding:5px 0' }, U(r.name))))) : '',
         h('div', { class: 'g' }, text('w6 half', 'What went well today', b + 'well', 4), text('w6 half', 'What can I improve', b + 'better', 4)), text('grow', 'Today’s notes', b + 'notes', 9)))];
@@ -885,7 +908,7 @@ function speak() { // puts the chosen language on the fixed parts of the page
 $('#menu').insertAdjacentHTML('beforeend', ico('menu')); $('#menu').onclick = () => document.body.classList.add('nav');
 $('#find').onclick = search; $('#acct').onclick = () => { if (!sync.user) return sync.enter(); panel(); $('#account').scrollIntoView(); };
 $('#tune').onclick = () => $('#panel').hidden ? panel() : shut();
-$('#shade').onclick = () => document.body.classList.remove('nav'); $('#search').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
+$('#side').addEventListener('click', e => { if (e.target.closest('a')) document.body.classList.remove('nav'); }); $('#shade').onclick = () => document.body.classList.remove('nav'); $('#search').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#panel').hidden) shut(); document.body.classList.remove('nav'); } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!$('#search').open) search(); } });
 theme();
 openStore().then(() => {

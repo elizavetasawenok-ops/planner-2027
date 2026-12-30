@@ -358,6 +358,9 @@ Running tracker|Трекер бега|Трекер бігу|Registro de carrera|
 Saved on this device|Сохранено на этом устройстве|Збережено на цьому пристрої|Guardado en este dispositivo|Auf diesem Gerät gespeichert|Enregistré sur cet appareil|Salvo neste aparelho
 Saving a file is not available in this view. Try again in a moment.|Здесь пока нельзя сохранить файл. Попробуйте чуть позже.|Тут поки не можна зберегти файл. Спробуйте трохи згодом.|Aquí no se puede guardar un archivo. Prueba en un momento.|Hier lässt sich gerade keine Datei speichern. Versuche es gleich noch einmal.|Impossible d’enregistrer un fichier ici. Réessayez dans un instant.|Não dá para salvar um arquivo aqui agora. Tente em instantes.
 Saving…|Сохраняю…|Зберігаю…|Guardando…|Speichert…|Enregistrement…|Salvando…
+Change the time|Изменить время|Змінити час|Cambiar la hora|Uhrzeit ändern|Changer l’heure|Mudar o horário
+Add a time|Добавить время|Додати час|Añadir una hora|Uhrzeit hinzufügen|Ajouter une heure|Adicionar horário
+Open this day in Google Calendar|Открыть этот день в Google Календаре|Відкрити цей день у Google Календарі|Abrir este día en Google Calendar|Diesen Tag in Google Kalender öffnen|Ouvrir ce jour dans Google Agenda|Abrir este dia no Google Agenda
 Schedule|Расписание|Розклад|Horario|Zeitplan|Horaire|Agenda
 Scroll without drawing|Листать без рисования|Гортати без малювання|Desplazar sin dibujar|Scrollen ohne Zeichnen|Défiler sans dessiner|Rolar sem desenhar
 Search|Поиск|Пошук|Buscar|Suche|Rechercher|Buscar
